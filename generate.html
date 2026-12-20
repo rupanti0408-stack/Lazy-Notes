@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <title>Generate Notes | Lazy Notes</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workspace.css" />
+  <link rel="stylesheet" href="css/glass.css?v=3" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=57" />
+  <link rel="stylesheet" href="css/workspace-redesign.css?v=8" />
+</head>
+<body>
+  <div class="atomic-ambient-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#workspace-main">Skip to main content</a>
+
+  <!-- Anti-FOUC Glassmorphism Skeleton Loader -->
+  <div id="auth-gate-loader" class="auth-gate-loader" role="status" aria-live="polite">
+    <span class="sr-only">Loading workspace...</span>
+    <div class="skel-topbar" aria-hidden="true">
+      <div class="skel-topbar-left">
+        <div class="skel-bone skel-sz-34"></div>
+        <div class="skel-bone skel-h-18 skel-w-120"></div>
+      </div>
+      <div class="skel-topbar-right">
+        <div class="skel-bone skel-pill skel-h-36 skel-w-96"></div>
+        <div class="skel-bone skel-circle skel-sz-34"></div>
+      </div>
+    </div>
+    <div class="skel-body" aria-hidden="true">
+      <aside class="skel-sidebar">
+        <div class="skel-user-card">
+          <div class="skel-bone skel-circle skel-sz-42"></div>
+          <div class="skel-col">
+            <div class="skel-bone skel-h-14 skel-w-75"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+        </div>
+        <div class="skel-nav-list">
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-100"></div>
+          <div class="skel-bone skel-h-36 skel-w-75"></div>
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-60"></div>
+        </div>
+      </aside>
+      <div class="skel-main is-centered">
+        <div class="skel-card">
+          <div class="skel-bone skel-h-28 skel-w-45"></div>
+          <div class="skel-bone skel-h-14 skel-w-75"></div>
+          <div class="skel-bone skel-h-52 skel-w-100"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel-bone skel-h-18 skel-w-35"></div>
+          <div class="skel-bone skel-h-14 skel-w-100"></div>
+          <div class="skel-bone skel-h-14 skel-w-85"></div>
+          <div class="skel-bone skel-h-14 skel-w-60"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Section Authenticated Workspace -->
+  <div id="workspace-root" class="tri-workspace" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop no-print" hidden></div>
+
+    <!-- Minimal Monochromatic Glass Topbar -->
+    <header class="workspace-topbar no-print">
+      <div class="topbar-left">
+        <button type="button" id="tri-sidebar-toggle" class="topbar-icon-btn" aria-label="Toggle user sidebar" aria-expanded="true" aria-controls="workspace-sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+        <a href="index.html" class="topbar-brand" aria-label="Lazy Notes Home">
+          <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="24" height="24" aria-hidden="true" />
+          <span>Lazy Notes</span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span id="workspace-page-title" class="topbar-page-title">Generate Notes</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="theme-toggle" class="topbar-icon-btn" aria-label="Toggle theme" title="Toggle Sunrise / Sunset Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="tri-body" class="tri-body">
+      <!-- ==================== LEFT SECTION: COLLAPSIBLE USER SIDEBAR ==================== -->
+      <aside id="workspace-sidebar" class="tri-sidebar no-print" aria-label="User Sidebar">
+        <div class="tri-user-card">
+          <div id="tri-user-avatar" class="tri-user-avatar" aria-hidden="true">LN</div>
+          <div class="tri-user-meta">
+            <div id="tri-user-name" class="tri-user-name">Learner</div>
+            <div id="tri-user-quota" class="tri-user-quota">Checking quota...</div>
+          </div>
+        </div>
+
+        <nav id="workspace-sidebar-nav" class="sidebar-nav" style="padding: 0;" aria-label="Workspace navigation"></nav>
+
+        <div class="sidebar-footer" style="margin-top: auto; padding: 0.85rem 0 0;">
+          <button type="button" id="sidebar-logout-btn" class="sidebar-link sidebar-logout-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ==================== CENTRE + RIGHT STAGE ==================== -->
+      <main id="workspace-main" class="tri-stage">
+        <!-- CENTRE SECTION: NOTE GENERATION -->
+        <section id="generator-pane" class="tri-generator-pane no-print" aria-labelledby="gen-heading">
+          <div class="glass-url-box gen-v2-box">
+            <div class="gen-v2-hero">
+              <div class="gen-v2-hero-copy">
+                <h1 id="gen-heading" class="generator-heading">Generate study notes</h1>
+                <p class="generator-subtext">Drop a link. Let Lazy Boo handle the rest.</p>
+              </div>
+            </div>
+
+            <form id="note-generator-form" class="generator-form" novalidate>
+              <label for="youtube-url-input" class="sr-only">YouTube Video URL</label>
+              <div class="gen-v2-bar-row">
+                <div class="url-input-shell" id="url-input-group">
+                  <span class="url-yt-icon" aria-hidden="true">
+                    <svg viewBox="0 0 28 20" width="26" height="19" fill="none">
+                      <rect width="28" height="20" rx="5.5" fill="#FF0000"></rect>
+                      <polygon points="11.2,5.6 11.2,14.4 18.8,10" fill="#FFFFFF"></polygon>
+                    </svg>
+                  </span>
+                  <input
+                    type="url"
+                    id="youtube-url-input"
+                    class="url-input-field"
+                    placeholder="Paste a YouTube link here"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="url-error"
+                    required
+                  />
+                  <button type="button" id="clear-url-btn" class="url-clear-btn" aria-label="Clear URL" hidden>&times;</button>
+                  <button type="button" id="paste-url-btn" class="url-paste-btn" title="Paste YouTube URL from clipboard">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+                    <span>Paste</span>
+                  </button>
+                </div>
+
+                <button type="submit" id="generate-btn" class="btn-generate-metallic">
+                  <span class="btn-label">Generate Notes</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+
+              <div class="input-feedback-row">
+                <p id="url-error" class="input-error" role="alert" hidden>
+                  <span id="url-error-text"></span>
+                  <button type="button" id="retry-btn" class="retry-inline-btn" hidden>Try Again</button>
+                </p>
+                <div id="generation-service-alert" class="service-error-card" role="alert" hidden>
+                  <div class="service-error-row">
+                    <img src="assets/images/boo-confused.png" alt="Confused Lazy Boo" class="boo-error-img" width="64" height="67" loading="lazy" decoding="async" />
+                    <div class="service-error-content">
+                      <div class="service-error-head">
+                        <strong id="service-alert-title" class="service-error-title">Service Notice</strong>
+                        <span id="service-alert-meta" class="service-error-meta" hidden></span>
+                      </div>
+                      <p id="service-alert-text" class="service-error-text"></p>
+                      <div class="service-error-actions">
+                        <button type="button" id="service-retry-btn" class="btn btn-secondary btn-xs" hidden>Try Again</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div class="gen-v2-meta-row">
+              <span class="gen-v2-meta-left">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Up to 120 minutes</span>
+              </span>
+              <span id="quota-status-pill" class="quota-status-pill" aria-live="polite" hidden></span>
+            </div>
+
+            <p id="gen-limit-info-note" class="ln-limit-info-note" style="display:flex;align-items:flex-start;gap:0.45rem;margin:0.6rem 0 0;padding:0 0.15rem;font-size:0.82rem;line-height:1.45;color:var(--text-secondary);">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px;color:var(--text-muted);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span id="gen-limit-info-text">Loading your hourly and daily generation limits&hellip;</span>
+            </p>
+
+            <div class="gen-v2-samples-section">
+              <h2 class="gen-v2-samples-title">Try a sample lecture</h2>
+              <div class="gen-v2-samples-grid">
+                <button type="button" class="sample-pill gen-v2-sample-card" data-url="https://www.youtube.com/watch?v=aircAruvnKk">
+                  <span class="gen-v2-sample-art is-nn" aria-hidden="true">
+                    <svg viewBox="0 0 180 90" width="150" height="75" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.72">
+                      <line x1="40" y1="22" x2="90" y2="18"/><line x1="40" y1="22" x2="90" y2="45"/><line x1="40" y1="22" x2="90" y2="72"/>
+                      <line x1="40" y1="45" x2="90" y2="18"/><line x1="40" y1="45" x2="90" y2="45"/><line x1="40" y1="45" x2="90" y2="72"/>
+                      <line x1="40" y1="68" x2="90" y2="18"/><line x1="40" y1="68" x2="90" y2="45"/><line x1="40" y1="68" x2="90" y2="72"/>
+                      <line x1="90" y1="18" x2="140" y2="34"/><line x1="90" y1="45" x2="140" y2="34"/><line x1="90" y1="72" x2="140" y2="34"/>
+                      <line x1="90" y1="18" x2="140" y2="58"/><line x1="90" y1="45" x2="140" y2="58"/><line x1="90" y1="72" x2="140" y2="58"/>
+                      <circle cx="40" cy="22" r="7" fill="var(--bg-primary)"/><circle cx="40" cy="45" r="7" fill="var(--bg-primary)"/><circle cx="40" cy="68" r="7" fill="var(--bg-primary)"/>
+                      <circle cx="90" cy="18" r="7" fill="var(--bg-primary)"/><circle cx="90" cy="45" r="7" fill="var(--bg-primary)"/><circle cx="90" cy="72" r="7" fill="var(--bg-primary)"/>
+                      <circle cx="140" cy="34" r="7" fill="var(--bg-primary)"/><circle cx="140" cy="58" r="7" fill="var(--bg-primary)"/>
+                    </svg>
+                  </span>
+                  <span class="gen-v2-sample-foot">
+                    <span class="gen-v2-play-dot" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
+                    </span>
+                    <span>Neural Networks</span>
+                  </span>
+                </button>
+
+                <button type="button" class="sample-pill gen-v2-sample-card" data-url="https://www.youtube.com/watch?v=rfscVS0vtbw">
+                  <span class="gen-v2-sample-art is-py" aria-hidden="true">
+                    <svg viewBox="0 0 180 90" width="150" height="75" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.78">
+                      <rect x="16" y="10" width="148" height="70" rx="8" fill="var(--bg-primary)" fill-opacity="0.35"/>
+                      <line x1="16" y1="26" x2="164" y2="26"/>
+                      <circle cx="28" cy="18" r="2.5"/><circle cx="37" cy="18" r="2.5"/><circle cx="46" cy="18" r="2.5"/>
+                      <text x="26" y="45" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" stroke="none">def greet(name):</text>
+                      <text x="38" y="59" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" stroke="none">return f"Hi {name}"</text>
+                      <text x="26" y="72" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" stroke="none">greet("Python")</text>
+                    </svg>
+                  </span>
+                  <span class="gen-v2-sample-foot">
+                    <span class="gen-v2-play-dot" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
+                    </span>
+                    <span>Python Basics</span>
+                  </span>
+                </button>
+
+                <button type="button" class="sample-pill gen-v2-sample-card" data-url="https://www.youtube.com/watch?v=WUvTyaaNkzM">
+                  <span class="gen-v2-sample-art is-calc" aria-hidden="true">
+                    <svg viewBox="0 0 180 90" width="150" height="75" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.78">
+                      <line x1="92" y1="74" x2="162" y2="74"/><line x1="100" y1="14" x2="100" y2="80"/>
+                      <path d="M100 72 Q128 66 154 20" stroke-width="1.8"/>
+                      <path d="M114 68 L114 74 L148 74 L148 31 Q132 56 114 68 Z" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+                      <text x="16" y="48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" fill="currentColor" stroke="none">&#8747; x&#178; dx = x&#179;/3</text>
+                    </svg>
+                  </span>
+                  <span class="gen-v2-sample-foot">
+                    <span class="gen-v2-play-dot" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
+                    </span>
+                    <span>Calculus</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Supporting Platform Info Below Container -->
+          <div class="gen-v2-trust-row" aria-label="Supported video limits and features">
+            <span class="generator-meta-item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>Encrypted storage</span>
+            </span>
+            <span class="generator-meta-item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>Browser PDF export</span>
+            </span>
+          </div>
+
+          <!-- Compact, Non-Blocking Inline Processing Card (Working Lazy Boo) -->
+          <section id="processing-section" class="processing-section" aria-live="polite" hidden>
+            <div class="processing-card atomic-processing-card">
+              <div class="boo-working-stage" aria-hidden="true">
+                <img src="assets/images/hero-ghost-mascot.png" alt="" class="boo-working-img" width="96" height="98" decoding="async" />
+              </div>
+
+              <div class="atomic-processing-head">
+                <h2 class="processing-title" id="processing-title">Checking out your lecture...</h2>
+                <p class="processing-subtitle" id="processing-subtitle">Validating YouTube link and video availability.</p>
+              </div>
+
+              <div class="ln-progress-wrap">
+                <div class="ln-progress-meta">
+                  <span id="progress-stage-label" class="ln-progress-label">Starting up...</span>
+                  <span id="progress-percent" class="ln-progress-percent" aria-live="polite">0%</span>
+                </div>
+                <div class="progress-track atomic-progress-track ln-progress-track" role="progressbar" aria-label="Generating study notes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                  <div class="progress-fill ln-progress-fill" id="progress-fill"></div>
+                </div>
+              </div>
+
+              <ol class="processing-steps atomic-processing-steps">
+                <li class="proc-step" data-step="0">
+                  <span class="atomic-step-icon" aria-hidden="true"></span>
+                  <span>Checking out your lecture...</span>
+                </li>
+                <li class="proc-step" data-step="1">
+                  <span class="atomic-step-icon" aria-hidden="true"></span>
+                  <span>Doing the hard work for you.</span>
+                </li>
+                <li class="proc-step" data-step="2">
+                  <span class="atomic-step-icon" aria-hidden="true"></span>
+                  <span>Finding the important bits.</span>
+                </li>
+              </ol>
+
+              <div class="processing-footer">
+                <button type="button" id="cancel-processing-btn" class="btn btn-secondary btn-sm">Cancel Request</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Auto-Dismissing Happy Lazy Boo Success Celebration Pill (Outside #generator-pane) -->
+        <div id="boo-success-banner" class="boo-success-banner no-print" role="status" aria-live="polite" hidden>
+          <img src="assets/images/ghost-workflow.png" alt="Happy Lazy Boo celebrating" class="boo-success-img" width="46" height="47" loading="lazy" decoding="async" />
+          <div class="boo-success-copy">
+            <strong>Less watching, more learning!</strong>
+            <span>Your study notebook is ready.</span>
+          </div>
+        </div>
+
+        <!-- ==================== RIGHT SECTION: EXPANDABLE NOTION-STYLE NOTES PANEL ==================== -->
+        <section id="output-section" class="tri-notes-pane" aria-label="Generated Study Notes" hidden>
+          <div class="print-header print-only">
+            <div class="print-brand"><strong>Lazy Notes</strong> &mdash; <span>Stay Lazy, Learn Smart.</span></div>
+            <div class="print-meta"><span id="print-date"></span> &bull; <span id="print-source-url"></span></div>
+          </div>
+
+          <div class="notes-split-layout">
+            <!-- LEFT FIXED GLASS BOX: Video Thumbnail & 4 Core Actions (Does Not Scroll) -->
+            <aside class="notes-split-left" aria-label="Video details and actions">
+              <article class="card video-overview-card is-glass-banner">
+                <img id="video-hero-backdrop" class="video-hero-backdrop no-print" src="assets/images/fallback-thumb.svg" alt="" aria-hidden="true" />
+                <div class="video-hero-frosted-scrim no-print" aria-hidden="true"></div>
+                <div class="video-thumb-wrap">
+                  <img id="video-thumbnail" class="video-thumb" src="assets/images/fallback-thumb.svg" alt="YouTube video thumbnail" />
+                  <span id="video-duration" class="video-duration-badge">00:00</span>
+                </div>
+                <div class="video-overview-body">
+                  <div class="video-bento-stats" aria-label="Reading statistics">
+                    <div class="video-bento-stat">
+                      <span class="video-bento-label">Read Time</span>
+                      <strong id="reading-time-chip">~4 min read</strong>
+                    </div>
+                    <div class="video-bento-stat">
+                      <span class="video-bento-label">Time Saved</span>
+                      <strong id="time-saved-chip">Saved time</strong>
+                    </div>
+                  </div>
+                  <div class="video-meta-top">
+                    <span class="tag-pill" id="video-category">Study Notebook</span>
+                    <span class="channel-name" id="video-channel">Channel</span>
+                  </div>
+                  <h2 id="output-video-title" class="video-title">Video Title</h2>
+                  <div class="workspace-actions notes-left-actions no-print">
+                    <button type="button" id="save-note-btn" class="btn btn-primary btn-xs">Save Note</button>
+                    <button type="button" id="toolbar-pdf-btn" class="btn btn-secondary btn-xs">Download PDF</button>
+                    <button type="button" id="copy-notes-btn" class="btn btn-secondary btn-xs">Copy</button>
+                    <button type="button" id="new-video-btn" class="btn btn-secondary btn-xs">Generate New</button>
+                  </div>
+                </div>
+              </article>
+            </aside>
+
+            <!-- RIGHT SCROLLABLE COLUMN: Section Tabs & Selected Note Content -->
+            <div class="notes-split-right">
+              <!-- Floating Glassmorphism Notes Tab Bar -->
+              <nav class="notes-tab-bar no-print" role="tablist" aria-label="Study note sections">
+                <button type="button" class="notes-tab-btn is-active" role="tab" aria-selected="true" data-notes-tab="summary">Summary</button>
+                <button type="button" class="notes-tab-btn" role="tab" aria-selected="false" data-notes-tab="detailed">Detailed Notes</button>
+                <button type="button" class="notes-tab-btn" role="tab" aria-selected="false" data-notes-tab="concepts">Key Concepts</button>
+                <button type="button" class="notes-tab-btn" role="tab" aria-selected="false" data-notes-tab="takeaways">Key Takeaways</button>
+                <button type="button" class="notes-tab-btn" role="tab" aria-selected="false" data-notes-tab="timestamps">Timestamps</button>
+              </nav>
+
+              <!-- Scrollable Transparent Frosted Study Content Surface -->
+              <div id="notebook-surface" class="notebook-surface" data-font-size="md">
+                <div class="nb-progress-track no-print" aria-hidden="true">
+                  <div id="nb-reading-progress" class="nb-progress-fill"></div>
+                </div>
+
+            <!-- TAB 1: SUMMARY -->
+            <div class="notes-tab-panel" data-tab-panel="summary">
+              <div class="nb-panel-head-row">
+                <h3 class="card-title" style="margin: 0;">Overview</h3>
+                <button type="button" id="copy-summary-section-btn" class="nb-section-copy-btn no-print">Copy Section</button>
+              </div>
+              <p id="video-overview" class="video-overview-text" style="margin: 0.65rem 0 1.25rem;"></p>
+              <h3 class="card-title" style="margin-bottom: 0.65rem;">Executive Summary</h3>
+              <p id="video-summary" class="summary-text"></p>
+            </div>
+
+            <!-- TAB 2: DETAILED NOTES -->
+            <div class="notes-tab-panel" data-tab-panel="detailed" hidden>
+              <div id="notes-toc-pills" class="notes-toc-pills no-print" aria-label="Table of contents"></div>
+              <div id="topic-notes-list" class="topic-notes-list"></div>
+            </div>
+
+            <!-- TAB 3: KEY CONCEPTS (Student Notebook Sheet) -->
+            <div class="notes-tab-panel" data-tab-panel="concepts" hidden>
+              <div class="nb-sheet nb-keynotes-sheet">
+                <div id="definitions-card" class="nb-subsection" hidden>
+                  <h3 class="nb-section-heading">Key Definitions</h3>
+                  <dl id="definitions-list" class="definitions-list nb-definitions-list"></dl>
+                </div>
+                <div class="nb-subsection">
+                  <h3 class="nb-section-heading">Core Concepts</h3>
+                  <div id="key-takeaways-list" class="nb-concepts-stack"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: KEY TAKEAWAYS (Student Notebook Sheet) -->
+            <div class="notes-tab-panel" data-tab-panel="takeaways" hidden>
+              <div class="nb-sheet nb-keynotes-sheet">
+                <div class="nb-subsection">
+                  <h3 class="nb-section-heading">Key Takeaways</h3>
+                  <ul id="key-takeaways-bullets" class="takeaways-bullet-list nb-bullet-list"></ul>
+                </div>
+                <div id="revision-card" class="nb-subsection" hidden>
+                  <h3 class="nb-section-heading">Quick Revision Checklist</h3>
+                  <ul id="revision-list" class="revision-list nb-bullet-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: TIMESTAMPS (Inline Privacy-Enhanced Player + Interactive Timeline) -->
+            <div class="notes-tab-panel" data-tab-panel="timestamps" hidden>
+              <div class="timestamps-tab-head">
+                <div>
+                  <h3 class="card-title" style="margin-bottom: 0.3rem;">Important Timestamps</h3>
+                  <p class="card-subtitle" style="margin: 0;">Click any timestamp to jump directly in the inline player, or use the external link to open on YouTube.</p>
+                </div>
+              </div>
+
+              <div class="timestamps-split-layout">
+                <!-- Left: Optional On-Demand Inline YouTube Player (youtube-nocookie.com) -->
+                <aside class="inline-player-column no-print" aria-label="Inline YouTube video player">
+                  <div class="inline-player-card">
+                    <!-- On-Demand Placeholder (Zero YouTube scripts loaded until user clicks) -->
+                    <div id="inline-player-placeholder" class="inline-player-placeholder">
+                      <img id="inline-player-poster" class="inline-player-poster" src="assets/images/fallback-thumb.svg" alt="Video preview thumbnail" />
+                      <div class="inline-player-overlay">
+                        <button type="button" id="inline-player-load-btn" class="inline-player-play-btn">
+                          <span class="inline-play-circle" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
+                          </span>
+                          <span>Load Inline Player</span>
+                        </button>
+                        <span class="inline-player-privacy-note">Uses youtube-nocookie.com, loads only when you click play</span>
+                      </div>
+                    </div>
+
+                    <!-- Active YouTube IFrame Player Stage -->
+                    <div id="inline-player-stage" class="inline-player-stage" hidden>
+                      <div id="inline-yt-mount" class="inline-yt-mount"></div>
+                    </div>
+
+                    <!-- Graceful Embed-Restricted Fallback -->
+                    <div id="inline-player-blocked" class="inline-player-blocked" hidden>
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                      <strong>Embedded playback unavailable</strong>
+                      <p id="inline-player-blocked-msg">The video creator has restricted embedding for this video. You can still jump directly to this timestamp on YouTube.</p>
+                      <a id="inline-player-blocked-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Watch on YouTube</a>
+                    </div>
+
+                    <!-- Player Footer Controls -->
+                    <div class="inline-player-footer">
+                      <span id="inline-player-active-label" class="inline-player-status">Select a timestamp to jump</span>
+                      <div class="inline-player-footer-actions">
+                        <button type="button" id="toggle-timestamps-strip-btn" class="btn btn-secondary btn-xs" aria-expanded="true" aria-controls="timestamps-strip-wrap">Hide Timestamps</button>
+                        <a id="inline-player-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">Open on YouTube</a>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+
+                <!-- Bottom: Horizontal Left-to-Right Scrollable Timestamp Strip -->
+                <div id="timestamps-strip-wrap" class="timestamps-timeline-column">
+                  <div id="timestamps-list" class="timestamps-timeline"></div>
+                </div>
+              </div>
+            </div>
+
+              <!-- Bottom PDF CTA -->
+              <div class="no-print" style="margin-top: 1.75rem; padding-top: 1.15rem; border-top: 1px solid var(--atomic-border); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+                <span style="font-size: 0.84rem; color: var(--text-muted);">Export privately as a multi-page PDF (zero server quota used).</span>
+                <button type="button" id="download-pdf-btn" class="btn btn-primary btn-sm">Download Study Notes PDF</button>
+              </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+  <script src="lazy-pdf/jspdf.umd.min.js"></script>
+  <script src="lazy-pdf/math-config.js"></script>
+  <script src="lazy-pdf/tex-svg.js"></script>
+  <script src="lazy-pdf/lazy-notes-pdf.js?v=2"></script>
+  <script src="js/shared/pdf-adapter.js?v=1"></script>
+  <script src="js/shared/theme.js"></script>
+  <script src="js/shared/toast.js?v=2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/crypto-client.js"></script>
+  <script src="js/shared/timestamp-utils.js"></script>
+  <script src="js/shared/notebook-formatter.js?v=2"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/shared/workspace-shell.js?v=6"></script>
+  <script src="js/shared/command-palette.js?v=1"></script>
+  <script src="js/pages/generate-page.js?v=26"></script>
+</body>
+</html>

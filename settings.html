@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <title>Account Settings | Lazy Notes</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workspace.css?v=5" />
+  <link rel="stylesheet" href="css/otp-component.css?v=1" />
+  <link rel="stylesheet" href="css/glass.css?v=2" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=57" />
+  <link rel="stylesheet" href="css/workspace-redesign.css?v=6" />
+  <link rel="stylesheet" href="css/password-toggle.css?v=1" />
+</head>
+<body>
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#workspace-main">Skip to main content</a>
+
+  <!-- Anti-FOUC Glassmorphism Skeleton Loader -->
+  <div id="auth-gate-loader" class="auth-gate-loader" role="status" aria-live="polite">
+    <span class="sr-only">Loading account settings...</span>
+    <div class="skel-topbar" aria-hidden="true">
+      <div class="skel-topbar-left">
+        <div class="skel-bone skel-sz-34"></div>
+        <div class="skel-bone skel-h-18 skel-w-120"></div>
+      </div>
+      <div class="skel-topbar-right">
+        <div class="skel-bone skel-pill skel-h-36 skel-w-96"></div>
+        <div class="skel-bone skel-circle skel-sz-34"></div>
+      </div>
+    </div>
+    <div class="skel-body" aria-hidden="true">
+      <aside class="skel-sidebar">
+        <div class="skel-user-card">
+          <div class="skel-bone skel-circle skel-sz-42"></div>
+          <div class="skel-col">
+            <div class="skel-bone skel-h-14 skel-w-75"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+        </div>
+        <div class="skel-nav-list">
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-75"></div>
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-75"></div>
+          <div class="skel-bone skel-h-36 skel-w-100"></div>
+        </div>
+      </aside>
+      <div class="skel-main is-centered">
+        <div class="skel-header-stack">
+          <div class="skel-bone skel-h-28 skel-w-35"></div>
+          <div class="skel-bone skel-h-14 skel-w-60"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel-row">
+            <div class="skel-bone skel-circle skel-sz-68"></div>
+            <div class="skel-col">
+              <div class="skel-bone skel-h-18 skel-w-45"></div>
+              <div class="skel-bone skel-h-14 skel-w-60"></div>
+            </div>
+          </div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel-bone skel-h-18 skel-w-35"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+          <div class="skel-bone skel-h-44 skel-w-75"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspace-root" class="workspace-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <header class="workspace-topbar">
+      <div class="topbar-left">
+        <button type="button" id="sidebar-open-btn" class="topbar-icon-btn sidebar-toggle-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="workspace-sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+        <a href="dashboard.html" class="topbar-brand" aria-label="Lazy Notes Dashboard">
+          <span class="topbar-brand-icon" aria-hidden="true">
+            <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="26" height="26" />
+          </span>
+          <span>Lazy Notes</span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <h1 id="workspace-page-title" class="topbar-page-title">Settings</h1>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="theme-toggle" class="topbar-icon-btn" aria-label="Toggle theme" title="Toggle light/dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="account-menu">
+          <button type="button" id="account-menu-btn" class="topbar-avatar-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">
+            <span id="topbar-user-avatar" aria-hidden="true">LN</span>
+          </button>
+          <div id="account-dropdown" class="account-dropdown" role="menu" hidden>
+            <div class="account-dropdown-header">
+              <strong id="topbar-dropdown-name">User</strong>
+              <span id="topbar-dropdown-email"></span>
+            </div>
+            <a href="settings.html" class="account-dropdown-item" role="menuitem">Account Settings</a>
+            <button type="button" id="topbar-logout-btn" class="account-dropdown-item account-dropdown-danger" role="menuitem">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-body">
+      <aside id="workspace-sidebar" class="workspace-sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-mobile-head">
+          <span class="topbar-brand">Lazy Notes</span>
+          <button type="button" id="sidebar-close-btn" class="topbar-icon-btn" aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <nav id="workspace-sidebar-nav" class="sidebar-nav" aria-label="Main workspace sections"></nav>
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-logout-btn" class="sidebar-link sidebar-logout-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace-main-col">
+
+      <main id="workspace-main" class="workspace-content">
+        <section id="settings-section" class="settings-section" aria-label="Account Settings">
+          <div class="settings-v2-header">
+            <h2 class="settings-v2-title">Account settings</h2>
+            <p class="settings-v2-sub">Manage your profile, security and preferences.</p>
+          </div>
+          <div class="settings-grid settings-v2-grid">
+            <!-- 1. Profile Management -->
+            <article class="card settings-card" aria-labelledby="settings-profile-title">
+              <div class="card-header">
+                <h2 id="settings-profile-title" class="card-title">Profile</h2>
+                <p class="card-subtitle">Update your display name and profile picture.</p>
+              </div>
+
+              <div class="settings-profile-summary">
+                <button type="button" id="settings-avatar-trigger" class="settings-avatar-wrap settings-avatar-trigger" aria-label="Change profile picture" title="Choose a profile picture">
+                  <img id="settings-avatar-preview" class="settings-avatar-img" src="" alt="Profile picture" hidden />
+                  <span id="settings-avatar-initials" class="settings-avatar-initials">LN</span>
+                  <span class="settings-avatar-overlay" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  </span>
+                </button>
+                <div class="settings-profile-meta">
+                  <strong id="settings-summary-name">User</strong>
+                  <span id="settings-summary-email"></span>
+                  <span class="settings-meta-line">Member since <span id="settings-created-date">&mdash;</span></span>
+                  <div id="settings-provider-badges" class="settings-provider-badges"></div>
+                </div>
+              </div>
+
+              <div id="settings-profile-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+              <div id="settings-profile-success" class="auth-alert auth-alert-success" role="status" hidden></div>
+
+              <form id="settings-profile-form" class="auth-form" novalidate>
+                <div class="auth-field">
+                  <label for="settings-display-name">Display Name</label>
+                  <input type="text" id="settings-display-name" maxlength="80" required />
+                </div>
+                <div class="auth-field">
+                  <label for="settings-avatar-file">Profile Picture</label>
+                  <div class="settings-avatar-uploader">
+                    <input
+                      type="file"
+                      id="settings-avatar-file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      hidden
+                    />
+                    <div class="settings-avatar-actions">
+                      <button type="button" id="settings-upload-avatar-btn" class="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <span>Choose Photo</span>
+                      </button>
+                      <button type="button" id="settings-clear-avatar-btn" class="btn btn-ghost btn-sm">Remove Photo</button>
+                    </div>
+                    <span id="settings-avatar-status" class="settings-avatar-status">
+                      Choose from your files or gallery (PNG, JPG, or WebP, max 5 MB).
+                    </span>
+                  </div>
+                </div>
+                <button type="submit" id="settings-profile-save-btn" class="btn btn-primary btn-sm">Save Profile Changes</button>
+              </form>
+            </article>
+
+            <!-- 2. Authentication & Security -->
+            <article class="card settings-card" aria-labelledby="settings-security-title">
+              <div class="card-header">
+                <h2 id="settings-security-title" class="card-title">Security</h2>
+                <p id="settings-auth-methods-text" class="card-subtitle">Keep your account secure and in control.</p>
+              </div>
+
+              <div class="sec-rows-list" role="list">
+                <!-- Row 1: Change / Set Password -->
+                <div id="sec-row-change-pw" class="sec-row" role="listitem">
+                  <div class="sec-row-left">
+                    <span class="sec-row-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </span>
+                    <div class="sec-row-copy">
+                      <strong id="sec-change-pw-title" class="sec-row-title">Change Password</strong>
+                      <span id="sec-change-pw-desc" class="sec-row-desc">Update your password using your current credentials.</span>
+                    </div>
+                  </div>
+                  <button type="button" id="sec-open-change-pw-btn" class="btn btn-secondary btn-sm sec-row-btn">Change Password</button>
+                </div>
+
+                <!-- Row 2: Reset Password via OTP -->
+                <div class="sec-row" role="listitem">
+                  <div class="sec-row-left">
+                    <span class="sec-row-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                    </span>
+                    <div class="sec-row-copy">
+                      <strong class="sec-row-title">Reset Password via OTP</strong>
+                      <span class="sec-row-desc">Verify an 8-digit code sent to your email to set a new password.</span>
+                    </div>
+                  </div>
+                  <button type="button" id="sec-open-otp-reset-btn" class="btn btn-secondary btn-sm sec-row-btn">Reset via OTP</button>
+                </div>
+
+                <!-- Row 3: Email Verification Status -->
+                <div class="sec-row" role="listitem">
+                  <div class="sec-row-left">
+                    <span class="sec-row-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                    </span>
+                    <div class="sec-row-copy">
+                      <strong class="sec-row-title">Email Verification Status</strong>
+                      <span id="sec-email-verify-desc" class="sec-row-desc">Checking verification status&hellip;</span>
+                    </div>
+                  </div>
+                  <span id="sec-email-verify-badge" class="sec-status-badge" aria-live="polite">&mdash;</span>
+                </div>
+
+                <!-- Row 4: Sign Out -->
+                <div class="sec-row" role="listitem">
+                  <div class="sec-row-left">
+                    <span class="sec-row-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </span>
+                    <div class="sec-row-copy">
+                      <strong class="sec-row-title">Sign Out</strong>
+                      <span class="sec-row-desc">End your current session on this device.</span>
+                    </div>
+                  </div>
+                  <button type="button" id="settings-logout-btn" class="btn btn-secondary btn-sm sec-row-btn">Sign Out</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- 3. Appearance -->
+            <article class="card settings-card" aria-labelledby="settings-appearance-title">
+              <div class="card-header">
+                <h2 id="settings-appearance-title" class="card-title">Appearance</h2>
+                <p class="card-subtitle">Choose your preferred reading theme.</p>
+              </div>
+
+              <div class="theme-v2-grid" role="group" aria-label="Theme preference">
+                <button type="button" class="theme-v2-card" data-theme-choice="light">
+                  <span class="theme-v2-preview is-light" aria-hidden="true"></span>
+                  <span>Light</span>
+                </button>
+                <button type="button" class="theme-v2-card" data-theme-choice="dark">
+                  <span class="theme-v2-preview is-dark" aria-hidden="true"></span>
+                  <span>Dark</span>
+                </button>
+                <button type="button" class="theme-v2-card" data-theme-choice="system">
+                  <span class="theme-v2-preview is-system" aria-hidden="true"></span>
+                  <span>System</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- 4. Encryption, Data & Privacy -->
+            <article class="card settings-card" aria-labelledby="settings-data-title">
+              <div class="card-header">
+                <h2 id="settings-data-title" class="card-title">Data &amp; privacy</h2>
+                <p class="card-subtitle">Your saved notes are encrypted at rest with per-user AES-256-GCM server-managed envelope encryption and protected by Row Level Security. This is server-managed encryption at rest, not zero-knowledge end-to-end encryption.</p>
+              </div>
+
+              <div class="settings-notice-box">
+                <strong>Security Notice:</strong> Exported JSON and PDF files contain <strong>decrypted plaintext study notes</strong>.
+                Files are generated directly in your browser and are never stored on our servers. Please keep downloaded copies in a secure location.
+              </div>
+
+              <div class="settings-export-actions">
+                <button type="button" id="settings-export-json-btn" class="btn btn-primary btn-sm">Export All Notes (JSON)</button>
+                <a href="my-notes.html" class="btn btn-secondary btn-sm">Export Individual PDFs (My Notes)</a>
+              </div>
+
+              <nav class="settings-legal-links" aria-label="Legal and privacy policies">
+                <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+                <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+                <a href="ai-disclaimer.html" target="_blank" rel="noopener noreferrer">AI Disclaimer</a>
+                <a href="cookies.html" target="_blank" rel="noopener noreferrer">Cookies &amp; Storage</a>
+              </nav>
+            </article>
+
+            <!-- 5. Danger Zone -->
+            <article class="card settings-card settings-danger-card" aria-labelledby="settings-danger-title">
+              <div class="settings-v2-danger-left">
+                <span class="settings-v2-danger-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </span>
+                <div class="card-header">
+                  <h2 id="settings-danger-title" class="card-title settings-danger-title">Delete account</h2>
+                  <p class="card-subtitle">Permanently delete your account and notes.</p>
+                </div>
+              </div>
+              <div class="hold-delete-wrap">
+                <button
+                  type="button"
+                  id="settings-open-delete-btn"
+                  class="btn btn-danger btn-sm hold-delete-btn"
+                  aria-describedby="settings-hold-delete-hint"
+                >
+                  <span class="hold-delete-fill" aria-hidden="true"></span>
+                  <span class="hold-delete-content">
+                    <svg class="hold-delete-ring" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                      <circle class="hold-delete-ring-track" cx="10" cy="10" r="8"></circle>
+                      <circle class="hold-delete-ring-progress" cx="10" cy="10" r="8"></circle>
+                    </svg>
+                    <span id="settings-hold-delete-label" class="hold-delete-label">Hold to delete</span>
+                  </span>
+                </button>
+                <span id="settings-hold-delete-hint" class="hold-delete-hint" aria-live="polite">
+                  Press and hold for 1.5 seconds to continue.
+                </span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="sec-change-pw-modal" class="auth-modal-overlay sec-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sec-change-pw-modal-title" hidden>
+    <div class="auth-modal-card sec-modal-card">
+      <div class="sec-modal-head">
+        <h2 id="sec-change-pw-modal-title" class="auth-modal-title">Change Password</h2>
+        <button type="button" class="sec-modal-close" data-close-sec-modal="sec-change-pw-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <p id="sec-change-pw-modal-sub" class="auth-modal-subtitle">Verify your current password and choose a strong new password.</p>
+      <div id="settings-password-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+      <div id="settings-password-success" class="auth-alert auth-alert-success" role="status" hidden></div>
+
+      <form id="settings-password-form" class="auth-form" novalidate>
+        <div id="settings-current-pass-wrap" class="auth-field">
+          <label for="settings-current-password">Current Password</label>
+          <div class="sec-pass-wrap">
+            <input type="password" id="settings-current-password" autocomplete="current-password" />
+            <button type="button" class="sec-pass-toggle" data-sec-toggle-pass="settings-current-password" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="settings-new-password">New Password (min 8 characters)</label>
+          <div class="sec-pass-wrap">
+            <input type="password" id="settings-new-password" autocomplete="new-password" minlength="8" required />
+            <button type="button" class="sec-pass-toggle" data-sec-toggle-pass="settings-new-password" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+          <div class="sec-strength-wrap" aria-live="polite">
+            <div class="sec-strength-track"><div id="sec-change-strength-bar" class="sec-strength-bar"></div></div>
+            <span id="sec-change-strength-label" class="sec-strength-label"></span>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="settings-confirm-password">Confirm New Password</label>
+          <div class="sec-pass-wrap">
+            <input type="password" id="settings-confirm-password" autocomplete="new-password" minlength="8" required />
+            <button type="button" class="sec-pass-toggle" data-sec-toggle-pass="settings-confirm-password" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+        <div class="modal-actions-row">
+          <button type="button" class="btn btn-secondary" data-close-sec-modal="sec-change-pw-modal">Cancel</button>
+          <button type="submit" id="settings-password-save-btn" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Password via 8-Digit OTP Modal -->
+  <div id="sec-otp-reset-modal" class="auth-modal-overlay sec-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sec-otp-modal-title" hidden>
+    <div class="auth-modal-card sec-modal-card">
+      <div class="sec-modal-head">
+        <h2 id="sec-otp-modal-title" class="auth-modal-title">Reset Password via OTP</h2>
+        <button type="button" class="sec-modal-close" data-close-sec-modal="sec-otp-reset-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <!-- Step 1: Send OTP -->
+      <div id="sec-otp-step-send" class="sec-otp-step">
+        <p class="auth-modal-subtitle">
+          We'll send an 8-digit verification code to your registered email address:<br />
+          <strong id="sec-otp-masked-email" class="sec-masked-email"></strong>
+        </p>
+        <div id="sec-otp-send-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+        <div class="modal-actions-row">
+          <button type="button" class="btn btn-secondary" data-close-sec-modal="sec-otp-reset-modal">Cancel</button>
+          <button type="button" id="sec-otp-send-btn" class="btn btn-primary">Send 8-Digit OTP</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Verify 8-Digit OTP -->
+      <div id="sec-otp-step-verify" class="sec-otp-step ln-otp-card" hidden>
+        <div class="ln-otp-boo-stage" aria-hidden="true">
+          <span class="ln-otp-sparkle s1"></span>
+          <span class="ln-otp-sparkle s2"></span>
+          <span class="ln-otp-sparkle s3"></span>
+          <img src="assets/images/ghost-about.png" alt="" class="ln-otp-boo-img" width="74" height="74" />
+          <span class="ln-otp-env-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          </span>
+        </div>
+        <h3 class="ln-otp-title">Check your inbox</h3>
+        <p class="ln-otp-desc">Enter the 8-digit code we sent to your email.</p>
+        <span id="sec-otp-masked-email-2" class="ln-otp-email"></span>
+        <form id="sec-otp-verify-form" class="ln-otp-form" novalidate>
+          <div class="ln-otp-boxes-stage">
+            <div id="sec-otp-inputs" class="ln-otp-groups" role="group" aria-label="8-digit verification code"></div>
+            <span class="ln-otp-success-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+          </div>
+          <p id="sec-otp-feedback" class="ln-otp-feedback" role="alert" aria-live="polite"></p>
+          <button type="submit" id="sec-otp-verify-btn" class="btn btn-primary ln-otp-verify-btn">
+            <span class="ln-otp-spinner" aria-hidden="true" hidden></span>
+            <span class="ln-otp-verify-label">Verify Code</span>
+          </button>
+        </form>
+        <div class="ln-otp-footer">
+          <div class="ln-otp-resend-row">
+            <span>Didn't receive a code?</span>
+            <span class="ln-otp-timer-wrap" hidden>
+              <svg class="ln-otp-ring" viewBox="0 0 20 20" aria-hidden="true">
+                <circle class="ln-otp-ring-track" cx="10" cy="10" r="8"></circle>
+                <circle class="ln-otp-ring-fill" cx="10" cy="10" r="8"></circle>
+              </svg>
+              <span class="ln-otp-timer-text">60s</span>
+            </span>
+            <button type="button" id="sec-otp-resend-btn" class="ln-otp-resend-btn">Resend Code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Set New Password -->
+      <div id="sec-otp-step-password" class="sec-otp-step" hidden>
+        <p class="auth-modal-subtitle">Code verified. Enter your new password below.</p>
+        <div id="sec-otp-pw-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+        <form id="sec-otp-pw-form" class="auth-form" novalidate>
+          <div class="auth-field">
+            <label for="sec-otp-new-password">New Password (min 8 characters)</label>
+            <div class="sec-pass-wrap">
+              <input type="password" id="sec-otp-new-password" autocomplete="new-password" minlength="8" required />
+              <button type="button" class="sec-pass-toggle" data-sec-toggle-pass="sec-otp-new-password" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+            <div class="sec-strength-wrap" aria-live="polite">
+              <div class="sec-strength-track"><div id="sec-otp-strength-bar" class="sec-strength-bar"></div></div>
+              <span id="sec-otp-strength-label" class="sec-strength-label"></span>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="sec-otp-confirm-password">Confirm New Password</label>
+            <div class="sec-pass-wrap">
+              <input type="password" id="sec-otp-confirm-password" autocomplete="new-password" minlength="8" required />
+              <button type="button" class="sec-pass-toggle" data-sec-toggle-pass="sec-otp-confirm-password" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+          <div class="modal-actions-row">
+            <button type="button" class="btn btn-secondary" data-close-sec-modal="sec-otp-reset-modal">Cancel</button>
+            <button type="submit" id="sec-otp-pw-save-btn" class="btn btn-primary">Save New Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign Out Confirmation Modal -->
+  <div id="sec-signout-modal" class="auth-modal-overlay sec-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sec-signout-title" hidden>
+    <div class="auth-modal-card sec-modal-card">
+      <div class="sec-modal-head">
+        <h2 id="sec-signout-title" class="auth-modal-title">Sign Out?</h2>
+        <button type="button" class="sec-modal-close" data-close-sec-modal="sec-signout-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <p class="auth-modal-subtitle">You will be signed out of Lazy Notes on this device and returned to the landing page. Your encrypted notes remain safely saved.</p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn btn-secondary" data-close-sec-modal="sec-signout-modal">Cancel</button>
+        <button type="button" id="sec-signout-confirm-btn" class="btn btn-primary">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Deletion Modal -->
+  <div id="delete-account-modal" class="auth-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-acct-title" hidden>
+    <div class="auth-modal-card">
+      <h2 id="delete-acct-title" class="auth-modal-title settings-danger-title">Delete Your Account?</h2>
+      <p class="auth-modal-subtitle">
+        This permanently removes your encrypted notes, encryption key, profile, and authentication account. This action cannot be undone.
+      </p>
+      <div id="delete-acct-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+      <form id="delete-account-form" class="auth-form" novalidate>
+        <div id="delete-acct-password-wrap" class="auth-field" hidden>
+          <label for="delete-acct-password">Current Password (for verification)</label>
+          <input type="password" id="delete-acct-password" autocomplete="current-password" />
+        </div>
+        <div class="auth-field">
+          <label for="delete-acct-confirm-input">Type <strong>DELETE</strong> to confirm</label>
+          <input type="text" id="delete-acct-confirm-input" placeholder="DELETE" autocomplete="off" required />
+        </div>
+        <div class="modal-actions-row">
+          <button type="button" id="delete-acct-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="delete-acct-submit" class="btn btn-danger">Permanently Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+  <script src="js/shared/theme.js"></script>
+  <script src="js/shared/toast.js?v=2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js?v=8"></script>
+  <script src="js/crypto-client.js"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/shared/workspace-shell.js?v=5"></script>
+  <script src="js/shared/command-palette.js?v=1"></script>
+  <script src="js/shared/otp-ui.js?v=1"></script>
+  <script src="js/pages/settings-page.js?v=6"></script>
+  <script src="js/shared/password-toggle.js?v=1"></script>
+</body>
+</html>

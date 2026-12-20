@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>My Notes | Lazy Notes</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workspace.css?v=6" />
+  <link rel="stylesheet" href="css/glass.css?v=2" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=57" />
+  <link rel="stylesheet" href="css/workspace-redesign.css?v=1" />
+</head>
+
+<body data-library-mode="all">
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#workspace-main">Skip to main content</a>
+
+  <!-- Anti-FOUC Glassmorphism Skeleton Loader -->
+  <div id="auth-gate-loader" class="auth-gate-loader" role="status" aria-live="polite">
+    <span class="sr-only">Loading notes library...</span>
+    <div class="skel-topbar" aria-hidden="true">
+      <div class="skel-topbar-left">
+        <div class="skel-bone skel-sz-34"></div>
+        <div class="skel-bone skel-h-18 skel-w-120"></div>
+      </div>
+      <div class="skel-topbar-right">
+        <div class="skel-bone skel-pill skel-h-36 skel-w-96"></div>
+        <div class="skel-bone skel-circle skel-sz-34"></div>
+      </div>
+    </div>
+    <div class="skel-body" aria-hidden="true">
+      <aside class="skel-sidebar">
+        <div class="skel-user-card">
+          <div class="skel-bone skel-circle skel-sz-42"></div>
+          <div class="skel-col">
+            <div class="skel-bone skel-h-14 skel-w-75"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+        </div>
+        <div class="skel-nav-list">
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-75"></div>
+          <div class="skel-bone skel-h-36 skel-w-100"></div>
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-60"></div>
+        </div>
+      </aside>
+      <div class="skel-main">
+        <div class="skel-header-stack">
+          <div class="skel-bone skel-h-28 skel-w-25"></div>
+          <div class="skel-bone skel-h-14 skel-w-45"></div>
+        </div>
+        <div class="skel-card skel-toolbar">
+          <div class="skel-bone skel-h-36 skel-w-45"></div>
+          <div class="skel-row">
+            <div class="skel-bone skel-h-36 skel-w-120"></div>
+            <div class="skel-bone skel-h-36 skel-w-96"></div>
+          </div>
+        </div>
+        <div class="skel-notes-grid">
+          <div class="skel-card">
+            <div class="skel-bone skel-h-thumb"></div>
+            <div class="skel-bone skel-h-18 skel-w-85"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+          <div class="skel-card">
+            <div class="skel-bone skel-h-thumb"></div>
+            <div class="skel-bone skel-h-18 skel-w-75"></div>
+            <div class="skel-bone skel-h-10 skel-w-45"></div>
+          </div>
+          <div class="skel-card">
+            <div class="skel-bone skel-h-thumb"></div>
+            <div class="skel-bone skel-h-18 skel-w-85"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspace-root" class="workspace-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <header class="workspace-topbar">
+      <div class="topbar-left">
+        <button type="button" id="sidebar-open-btn" class="topbar-icon-btn sidebar-toggle-btn"
+          aria-label="Open navigation menu" aria-expanded="false" aria-controls="workspace-sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <a href="dashboard.html" class="topbar-brand" aria-label="Lazy Notes Dashboard">
+          <span class="topbar-brand-icon" aria-hidden="true">
+            <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="26" height="26" />
+          </span>
+          <span>Lazy Notes</span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <h1 id="workspace-page-title" class="topbar-page-title">My Notes</h1>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="theme-toggle" class="topbar-icon-btn" aria-label="Toggle theme"
+          title="Toggle light/dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+            </path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <div class="account-menu">
+          <button type="button" id="account-menu-btn" class="topbar-avatar-trigger" aria-haspopup="menu"
+            aria-expanded="false" aria-label="Account menu">
+            <span id="topbar-user-avatar" aria-hidden="true">LN</span>
+          </button>
+          <div id="account-dropdown" class="account-dropdown" role="menu" hidden>
+            <div class="account-dropdown-header">
+              <strong id="topbar-dropdown-name">User</strong>
+              <span id="topbar-dropdown-email"></span>
+            </div>
+            <a href="settings.html" class="account-dropdown-item" role="menuitem">Account Settings</a>
+            <button type="button" id="topbar-logout-btn" class="account-dropdown-item account-dropdown-danger"
+              role="menuitem">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-body">
+      <aside id="workspace-sidebar" class="workspace-sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-mobile-head">
+          <span class="topbar-brand">Lazy Notes</span>
+          <button type="button" id="sidebar-close-btn" class="topbar-icon-btn" aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <nav id="workspace-sidebar-nav" class="sidebar-nav" aria-label="Main workspace sections"></nav>
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-logout-btn" class="sidebar-link sidebar-logout-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace-main-col">
+
+      <main id="workspace-main" class="workspace-content">
+        <section id="dashboard-section" class="dashboard-section" aria-label="My Encrypted Notes">
+          <div class="dashboard-header-bar">
+            <div>
+              <h2 class="dashboard-title lib-v2-title">Study library</h2>
+              <p id="dashboard-welcome" class="dashboard-subtitle">All your saved notebooks in one place.</p>
+            </div>
+            <div class="dashboard-header-actions">
+              <button type="button" id="dashboard-refresh-btn" class="btn btn-secondary btn-sm lib-v2-refresh-btn" title="Refresh notes" aria-label="Refresh notes">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              </button>
+              <a href="generate.html" id="dashboard-new-note-btn" class="btn btn-primary btn-sm">+ New notes</a>
+            </div>
+          </div>
+
+          <div class="dashboard-controls-bar lib-v2-toolbar">
+              <div class="dashboard-search-wrap">
+                <label for="dashboard-search-input" class="sr-only">Search saved notes</label>
+                <input type="search" id="dashboard-search-input" class="dashboard-search-input"
+                  placeholder="Search by title, channel or summary" autocomplete="off" />
+              </div>
+
+              <div class="dashboard-filter-group">
+                <button type="button" id="dashboard-fav-filter" class="btn btn-secondary btn-sm" aria-pressed="false">&#9733; Favourites</button>
+                <label for="dashboard-sort-select" class="sr-only">Sort notes</label>
+                <select id="dashboard-sort-select" class="dashboard-select">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="title">Title (A–Z)</option>
+                </select>
+                <div class="view-toggle-group" role="group" aria-label="Layout mode">
+                  <button type="button" id="view-grid-btn" class="icon-btn is-active" aria-label="Grid view" aria-pressed="true" title="Grid view">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  </button>
+                  <button type="button" id="view-list-btn" class="icon-btn" aria-label="List view" aria-pressed="false" title="List view">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="library-folder-bar" class="library-folder-bar" role="tablist" aria-label="Filter by subject folder"
+              hidden></div>
+
+            <div id="dashboard-error" class="auth-alert auth-alert-error" role="alert" hidden>
+              <span id="dashboard-error-text"></span>
+              <button type="button" id="dashboard-retry-btn" class="btn btn-xs btn-secondary"
+                style="margin-left: 0.75rem;">Retry</button>
+            </div>
+
+            <div id="dashboard-skeletons" class="dashboard-notes-grid" aria-hidden="true">
+              <div class="dash-stat-card" style="min-height: 170px; opacity: 0.55;"></div>
+              <div class="dash-stat-card" style="min-height: 170px; opacity: 0.55;"></div>
+              <div class="dash-stat-card" style="min-height: 170px; opacity: 0.55;"></div>
+            </div>
+
+            <div id="dashboard-empty" class="card" style="text-align: center; padding: 2.5rem 1.5rem;" hidden>
+              <img id="dashboard-empty-mascot" src="assets/images/boo-sleepy.png" alt="Sleepy Lazy Boo waiting for your notes"
+                class="lazy-boo-state-img" width="128" height="104" loading="lazy" decoding="async" />
+              <h3 id="dashboard-empty-title" style="margin: 0 0 0.45rem; font-family: var(--font-display);">Nothing to study yet?</h3>
+              <p id="dashboard-empty-desc"
+                style="margin: 0 auto 1.25rem; max-width: 440px; color: var(--text-secondary);">
+                Wake me up with a YouTube link!
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap;">
+                <a href="generate.html" id="dashboard-empty-cta" class="btn btn-primary">Generate Your First Note</a>
+                <button type="button" id="dashboard-clear-filters-btn" class="btn btn-secondary" hidden>Clear Search
+                  &amp; Filters</button>
+              </div>
+            </div>
+
+            <div id="dashboard-notes-container" class="dashboard-notes-grid" hidden></div>
+
+            <div id="dashboard-pagination" class="dashboard-pagination" hidden>
+              <span id="dashboard-pagination-info" class="pagination-info"></span>
+              <button type="button" id="dashboard-load-more-btn" class="btn btn-secondary btn-sm">Load More
+                Notes</button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="edit-note-modal" class="auth-modal-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="edit-modal-title" hidden>
+    <div class="auth-modal-card edit-note-modal-card">
+      <button type="button" id="edit-modal-close" class="icon-btn auth-modal-close"
+        aria-label="Close edit dialog">&times;</button>
+      <h2 id="edit-modal-title" class="auth-modal-title">Edit Study Note</h2>
+      <p class="auth-modal-subtitle">Changes are re-encrypted with a fresh AES-256-GCM IV before saving.</p>
+      <div id="edit-note-error" class="auth-alert auth-alert-error" role="alert" hidden></div>
+      <form id="edit-note-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="edit-note-title">Note Title</label>
+          <input type="text" id="edit-note-title" maxlength="200" required />
+        </div>
+        <div class="auth-field">
+          <label for="edit-note-folder">Subject Folder (optional)</label>
+          <input type="text" id="edit-note-folder" list="subject-folder-suggestions" maxlength="40"
+            placeholder="e.g. Physics, Computer Science, Calculus" />
+          <datalist id="subject-folder-suggestions">
+            <option value="Physics"></option>
+            <option value="Mathematics"></option>
+            <option value="Computer Science"></option>
+            <option value="Chemistry"></option>
+            <option value="Biology"></option>
+            <option value="General"></option>
+          </datalist>
+        </div>
+        <div class="auth-field">
+          <label for="edit-note-overview">Overview</label>
+          <textarea id="edit-note-overview" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="auth-field">
+          <label for="edit-note-summary">Executive Summary</label>
+          <textarea id="edit-note-summary" rows="4" maxlength="4000"></textarea>
+        </div>
+        <div class="auth-field">
+          <label for="edit-note-takeaways">Key Takeaways (one per line)</label>
+          <textarea id="edit-note-takeaways" rows="4" maxlength="4000"></textarea>
+        </div>
+        <div class="modal-actions-row">
+          <button type="button" id="edit-note-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="edit-note-save-btn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Note Modal -->
+  <div id="delete-note-modal" class="auth-modal-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="delete-modal-title" hidden>
+    <div class="auth-modal-card">
+      <h2 id="delete-modal-title" class="auth-modal-title">Delete Study Note?</h2>
+      <p id="delete-modal-desc" class="auth-modal-subtitle">This permanently deletes this encrypted note from your
+        account.</p>
+      <div class="modal-actions-row">
+        <button type="button" id="delete-note-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="delete-note-confirm" class="btn btn-danger">Delete Note</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"
+    integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil"
+    crossorigin="anonymous"></script>
+  <script src="lazy-pdf/jspdf.umd.min.js"></script>
+  <script src="lazy-pdf/math-config.js"></script>
+  <script src="lazy-pdf/tex-svg.js"></script>
+  <script src="lazy-pdf/lazy-notes-pdf.js?v=2"></script>
+  <script src="js/shared/pdf-adapter.js?v=1"></script>
+  <script src="js/shared/theme.js"></script>
+  <script src="js/shared/toast.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/crypto-client.js"></script>
+  <script src="js/shared/timestamp-utils.js"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/shared/workspace-shell.js?v=6"></script>
+  <script src="js/shared/command-palette.js?v=1"></script>
+  <script src="js/pages/notes-library.js?v=6"></script>
+</body>
+
+</html>

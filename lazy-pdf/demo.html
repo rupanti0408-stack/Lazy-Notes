@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lazy Notes PDF test</title>
+<style>body{font:17px system-ui;margin:8%}button,input{font:inherit;padding:.6em;border-radius:12px;border:1px solid #aaa}button{cursor:pointer}.pdf-rename-overlay{position:fixed;inset:0;background:#2228;display:grid;place-items:center}.pdf-rename-dialog{background:white;padding:2em;border-radius:24px;width:min(75vw,420px)}input{display:block;box-sizing:border-box;width:100%}.btn-primary{background:black;color:white;margin-left:1em}</style>
+<h1>Lazy Notes</h1><button id="export">Download sample notes</button>
+<script src="jspdf.umd.min.js"></script>
+<script src="math-config.js"></script>
+<script src="tex-svg.js"></script>
+<script src="lazy-notes-pdf.js"></script>
+<script>
+const sample={meta:{title:'Calculus and circuits'},notes:{topics:[{heading:'Derivatives and powers',summary:'First line\nSecond line with x^2+3 and ∂y/∂x. Keep user_id and AC/DC unchanged.',bullets:['বাংলা ভাষা এবং গণিত','हिन्दी और गणित','The resistance is 10 Ω.'],formulas:['x^2+y^2 = r^2','\\frac{1}{\\sqrt{1+x^2}}','\\int_0^\\pi \\sin(x)\\,dx = 2'],examples:['If x = 2, then $x^2+3 = 7$.'],callout:'Check the sign of the exponent.'}],keyTakeaways:['Check units before you substitute values.']}};
+document.getElementById('export').onclick=()=>LazyNotesPDF.downloadStudyNotesPDF(sample);
+</script></html>

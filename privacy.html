@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Privacy Policy for Lazy Notes — how we collect, process, encrypt, and protect your account and study notes data." />
+  <title>Privacy Policy — Lazy Notes</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=37" />
+</head>
+<body>
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Back to Lazy Notes">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="34" height="34" /></span>
+        <span class="brand-text">
+          <span class="brand-name">Lazy Notes</span>
+          <span class="brand-sub">Stay Lazy, Learn Smart.</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="legal-theme-toggle" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="index.html" class="btn btn-sm btn-secondary">&larr; Back to App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container legal-container">
+      <article class="card legal-card">
+        <div class="legal-meta-bar">
+          <span class="tag-pill">Version 1.0</span>
+          <span class="meta-chip">Effective: December 6, 2026</span>
+        </div>
+        <h1 class="legal-title">Privacy Policy</h1>
+        <p class="legal-lead">
+          This Privacy Policy explains what information <strong>Lazy Notes</strong> (operated by <code>[OPERATOR_NAME]</code>)
+          collects, how it is processed across our backend and third-party service providers, how your saved notes are encrypted,
+          and what choices you have to export or delete your data.
+        </p>
+
+        <div class="legal-body">
+          <h2>1. Information We Collect</h2>
+          <ul>
+            <li><strong>Account &amp; Authentication Information:</strong> When you register with email and password or sign in with Google OAuth via Supabase Auth, we receive your email address, unique user identifier, authentication provider metadata, and account timestamps. Passwords are handled exclusively by Supabase Auth and are never stored in application tables.</li>
+            <li><strong>Profile Information:</strong> Your display name (<code>full_name</code>) and optional profile picture URL (<code>avatar_url</code>) stored in our <code>profiles</code> table.</li>
+            <li><strong>Submitted YouTube URLs &amp; Saved Study Notes:</strong> When you request note generation, we process the submitted YouTube URL and its publicly available caption transcript. When you save a note, the video title, URL, summary, topic notes, definitions, concepts, takeaways, and timestamps are encrypted before database storage.</li>
+            <li><strong>API Usage &amp; Abuse-Prevention Counters:</strong> To enforce rate limits and prevent automated abuse, we store minimal usage counters (your user ID or a SHA-256 hash of an unauthenticated client IP, endpoint name, time window, and request count). We do <strong>not</strong> store plaintext video URLs or note content in usage logs.</li>
+          </ul>
+
+          <h2>2. How Saved Note Encryption Works (Important Distinction)</h2>
+          <div class="legal-callout">
+            <strong>Server-Managed Envelope Encryption (Not Zero-Knowledge End-to-End Encryption):</strong>
+            Saved notes are encrypted at rest in PostgreSQL using <strong>AES-256-GCM</strong> with a unique 256-bit data encryption key (DEK) per user and a fresh 96-bit initialization vector (IV) for every write. User DEKs are wrapped by a server-managed master key encryption key (KEK) stored in Supabase Edge Function Secrets so you can sign in seamlessly across devices without a separate vault passphrase. Because authorized backend functions unwrap your DEK during active requests, this is <strong>server-managed encryption at rest</strong>, not zero-knowledge end-to-end encryption.
+          </div>
+          <p>
+            <strong>AI Processing vs. Stored Notes:</strong> During note generation, the extracted YouTube transcript and video metadata are transmitted over TLS and processed in plaintext by our Supabase Edge Function and the Google Gemini API so the AI model can generate structured study notes. Encryption applies when your notes are persisted to our database.
+          </p>
+
+          <h2>3. Third-Party Service Providers</h2>
+          <p>Lazy Notes relies on the following third-party providers to deliver core functionality. Their handling and retention of data are governed by their respective terms and privacy policies:</p>
+          <table class="legal-table">
+            <thead>
+              <tr><th>Provider</th><th>Role in Lazy Notes</th><th>Data Shared</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Supabase</strong></td><td>Authentication, PostgreSQL database, Row Level Security, Edge Functions</td><td>Account records, profiles, encrypted notes, wrapped DEKs, rate-limit counters</td></tr>
+              <tr><td><strong>Google OAuth</strong></td><td>Optional sign-in provider</td><td>Authentication tokens and basic Google profile fields (email, name, avatar)</td></tr>
+              <tr><td><strong>Supadata API</strong></td><td>YouTube transcript extraction</td><td>Submitted public YouTube video URL</td></tr>
+              <tr><td><strong>YouTube</strong></td><td>Public video metadata (oEmbed) &amp; thumbnails</td><td>Public YouTube video URL / ID</td></tr>
+              <tr><td><strong>Google Gemini API</strong></td><td>AI study note generation</td><td>Extracted video transcript and video title/metadata. Note: depending on Google AI Studio API tier and configuration, Google's terms may permit review or use of free-tier API inputs to improve products.</td></tr>
+              <tr><td><strong>Google Fonts &amp; jsDelivr CDN</strong></td><td>Static fonts and client-side libraries (Supabase SDK, jsPDF)</td><td>Standard HTTP request metadata (IP address, browser user agent)</td></tr>
+            </tbody>
+          </table>
+
+          <h2>4. Cookies and Browser Storage</h2>
+          <p>
+            Lazy Notes does <strong>not</strong> set advertising, analytics, or cross-site tracking cookies. We use browser <code>localStorage</code> solely for your official Supabase authentication session and your chosen appearance theme (Light, Dark, or System). Decrypted notes and encryption keys are never persisted in <code>localStorage</code>, <code>sessionStorage</code>, or <code>IndexedDB</code>. See our <a href="cookies.html">Cookie &amp; Browser Storage Policy</a> for full details.
+          </p>
+
+          <h2>5. Data Retention, Export, and Account Deletion</h2>
+          <ul>
+            <li><strong>Retention:</strong> Your profile, encrypted notes, and wrapped encryption key remain stored while your account is active. Expired API rate-limit windows are automatically purged.</li>
+            <li><strong>Data Export:</strong> You can export individual notes as PDFs or export your complete library as JSON from <strong>Account Settings</strong>. Exports are generated locally in your browser and are never stored on our servers. Exported files contain decrypted plaintext content.</li>
+            <li><strong>Account Deletion:</strong> You may permanently delete your account at any time from <strong>Account Settings &rarr; Danger Zone</strong>. Deletion removes your saved notes, wrapped encryption key record, profile, and authentication account. Please note that historical automated infrastructure backups are retained only until their scheduled backup rotation window expires.</li>
+          </ul>
+
+          <h2>6. Your Privacy Rights</h2>
+          <p>
+            Depending on your jurisdiction, you may have the right to access, correct, export, or delete your personal data, or object to certain processing. You can exercise access, profile correction, JSON/PDF export, and account deletion directly inside <strong>Account Settings</strong>.
+          </p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span id="current-year">2026</span> Lazy Notes. All rights reserved.</p>
+      <nav class="footer-legal-nav" aria-label="Legal links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="ai-disclaimer.html">AI Disclaimer</a>
+        <a href="cookies.html">Cookies &amp; Storage</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="js/legal-theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+/* ==========================================================================
+   Lazy Notes — Editorial Minimalist Footer
+   Scoped strictly to #site-footer (.ef-*) on index.html.
+   Adapts seamlessly to Dark (Atomic Grey/Black) & Light (Pearl White) modes.
+   ========================================================================== */
+
+:root {
+  --ef-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ef-ink: #f5f5f7;
+  --ef-ink-muted: #a1a1aa;
+  --ef-ink-dim: #71717a;
+  --ef-hairline: rgba(255, 255, 255, 0.08);
+  --ef-pill-bg: linear-gradient(135deg, #f4f4f6 0%, #dcdce2 100%);
+  --ef-pill-ink: #0b0b0e;
+  --ef-pill-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  --ef-pill-shadow-hover: 0 20px 42px rgba(0, 0, 0, 0.56), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  --ef-wordmark-color: rgba(245, 245, 247, 0.22);
+}
+
+[data-theme="light"] {
+  --ef-ink: #141417;
+  --ef-ink-muted: #52525b;
+  --ef-ink-dim: #71717a;
+  --ef-hairline: rgba(15, 23, 42, 0.09);
+  --ef-pill-bg: linear-gradient(135deg, #1b1b20 0%, #2b2b32 100%);
+  --ef-pill-ink: #f8fafc;
+  --ef-pill-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  --ef-pill-shadow-hover: 0 18px 36px rgba(15, 23, 42, 0.24);
+  --ef-wordmark-color: rgba(20, 20, 23, 0.14);
+}
+
+/* ==================== FOOTER CONTAINER ==================== */
+#site-footer.ef-footer {
+  position: relative;
+  padding: clamp(64px, 7.5vw, 92px) 0 0;
+  margin-top: 0;
+  background: transparent;
+  border-top: 1px solid var(--ef-hairline);
+  overflow: hidden;
+}
+
+.ef-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ==================== 1. CENTERED HEADLINE (SCROLL LETTER BLUR-FADE REVEAL) ==================== */
+.ef-headline {
+  margin: 0 0 20px;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(2.4rem, 5.4vw, 4.35rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--ef-ink);
+}
+
+.ef-head-char {
+  display: inline-block;
+  opacity: 0;
+  will-change: opacity, filter, transform;
+}
+
+#site-footer.is-footer-visible .ef-head-char {
+  animation: efCharFadeIn 560ms var(--ef-ease) calc(60ms + var(--ci, 0) * 28ms) both;
+}
+
+@keyframes efCharFadeIn {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==================== 2. MINIMAL PILL CTA BUTTON ==================== */
+.ef-cta-wrap {
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 560ms var(--ef-ease) 160ms, transform 600ms var(--ef-ease) 160ms;
+}
+
+#site-footer.is-footer-visible .ef-cta-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.ef-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--ef-pill-bg);
+  color: var(--ef-pill-ink);
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: var(--ef-pill-shadow);
+  transition:
+    transform 220ms var(--ef-ease),
+    box-shadow 240ms ease;
+}
+
+.ef-cta-pill:hover {
+  transform: scale(1.035) translateY(-1px);
+  box-shadow: var(--ef-pill-shadow-hover);
+}
+
+.ef-cta-pill:active {
+  transform: scale(0.98);
+}
+
+.ef-cta-pill:focus-visible {
+  outline: 2px solid var(--ef-ink-muted);
+  outline-offset: 4px;
+}
+
+.ef-cta-arrow {
+  display: inline-flex;
+  transition: transform 220ms var(--ef-ease);
+}
+
+.ef-cta-pill:hover .ef-cta-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* ==================== 3. CENTERED HORIZONTAL NAVIGATION ==================== */
+.ef-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px clamp(26px, 4.2vw, 52px);
+  margin-bottom: 18px;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 520ms var(--ef-ease) 260ms, transform 560ms var(--ef-ease) 260ms;
+}
+
+#site-footer.is-footer-visible .ef-nav {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.ef-nav a {
+  position: relative;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--ef-ink);
+  text-decoration: none;
+  padding: 4px 2px;
+  transition: opacity 180ms ease;
+}
+
+.ef-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ef-ease);
+}
+
+.ef-nav a:hover::after,
+.ef-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.ef-nav a:focus-visible {
+  outline: 2px solid var(--ef-ink-muted);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* ==================== 4. COMPACT LEGAL & EDUCATIONAL INFO ==================== */
+.ef-legal-band {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ef-hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 560ms ease 320ms;
+}
+
+#site-footer.is-footer-visible .ef-legal-band {
+  opacity: 1;
+}
+
+.ef-disclaimer {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ef-ink-muted);
+  max-width: 62ch;
+}
+
+.ef-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  font-size: 0.78rem;
+  color: var(--ef-ink-dim);
+}
+
+.ef-legal-row p {
+  margin: 0;
+}
+
+.ef-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+}
+
+.ef-legal-links a {
+  color: var(--ef-ink-muted);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.ef-legal-links a:hover,
+.ef-legal-links a:focus-visible {
+  color: var(--ef-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==================== 5. OVERSIZED FADING "LAZY NOTES" WORDMARK + PERCHED LAZY BOO ==================== */
+.ef-wordmark-stage {
+  position: relative;
+  width: min(98%, 1380px);
+  margin: 10px auto 0;
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  user-select: none;
+}
+
+/* Lazy Boo perched naturally on top of the oversized "N / O" letters */
+.ef-boo-perch {
+  position: absolute;
+  left: 56%;
+  top: 0;
+  transform: translateX(-50%);
+  width: clamp(62px, 7.2vw, 94px);
+  z-index: 4;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 640ms var(--ef-ease) 440ms;
+}
+
+#site-footer.is-footer-visible .ef-boo-perch {
+  opacity: 1;
+}
+
+.ef-boo-breathe {
+  transform-origin: 50% 90%;
+  animation: efBooBreathe 4.6s ease-in-out infinite;
+  transition: transform 320ms var(--ef-ease);
+}
+
+.ef-boo-perch:hover .ef-boo-breathe {
+  animation: efBooWave 680ms var(--ef-ease) 1;
+}
+
+#site-footer.is-offscreen .ef-boo-breathe {
+  animation-play-state: paused !important;
+}
+
+.ef-boo-perch img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.34));
+  pointer-events: none;
+}
+
+[data-theme="light"] .ef-boo-perch img {
+  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.16));
+}
+
+.ef-boo-shadow {
+  width: 62%;
+  height: 9px;
+  margin: -4px auto 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  filter: blur(5px);
+}
+
+[data-theme="light"] .ef-boo-shadow {
+  background: rgba(15, 23, 42, 0.18);
+}
+
+@keyframes efBooBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1) rotate(0deg); }
+  50% { transform: translateY(-4px) scaleY(1.02) rotate(1.5deg); }
+}
+
+@keyframes efBooWave {
+  0% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-8deg); }
+  55% { transform: translateY(-7px) rotate(7deg); }
+  80% { transform: translateY(-3px) rotate(-4deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* Massive Full-Width Decorative Wordmark with Vertical Opacity Fade */
+.ef-wordmark {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(3.15rem, 13.8vw, 12.6rem);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--ef-wordmark-color);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 56%, rgba(0, 0, 0, 0) 98%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 56%, rgba(0, 0, 0, 0) 98%);
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition: opacity 780ms var(--ef-ease) 280ms, transform 840ms var(--ef-ease) 280ms;
+  will-change: transform, opacity;
+  padding-bottom: 6px;
+}
+
+#site-footer.is-footer-visible .ef-wordmark {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 767px) {
+  #site-footer.ef-footer {
+    padding-top: 68px;
+  }
+
+  .ef-nav {
+    gap: 12px 24px;
+  }
+
+  .ef-wordmark-stage {
+    padding-top: 52px;
+  }
+
+  .ef-boo-perch {
+    left: 55%;
+    top: 2px;
+    width: 64px;
+  }
+
+  .ef-wordmark {
+    font-size: clamp(2.7rem, 13.2vw, 4.6rem);
+  }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .ef-headline,
+  .ef-head-char,
+  .ef-cta-wrap,
+  .ef-nav,
+  .ef-legal-band,
+  .ef-boo-perch,
+  .ef-wordmark {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ef-boo-breathe {
+    animation: none !important;
+  }
+}

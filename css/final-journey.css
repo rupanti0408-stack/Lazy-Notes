@@ -1,0 +1,964 @@
+/* ==========================================================================
+   Lazy Notes — The Final Learning Journey
+   Section 1: Free Note Generation — Lazy Boo's Workstation (#try-free)
+   Section 2: Final CTA — The Door to Smarter Learning (#final-cta)
+   Scoped strictly to .fj-* on index.html.
+   ========================================================================== */
+
+:root {
+  --fj-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fj-ink: #f5f5f7;
+  --fj-ink-muted: #a1a1aa;
+  --fj-ink-dim: #71717a;
+  --fj-silver: #d4d4dc;
+  --fj-edge: rgba(255, 255, 255, 0.12);
+  --fj-edge-strong: rgba(235, 235, 244, 0.42);
+  --fj-desk-top: linear-gradient(135deg, #32323a 0%, #202027 55%, #16161b 100%);
+  --fj-desk-front: linear-gradient(180deg, #1b1b21 0%, #101014 100%);
+  --fj-surface: linear-gradient(180deg, rgba(24, 24, 30, 0.92) 0%, rgba(16, 16, 20, 0.96) 100%);
+  --fj-chip-bg: rgba(255, 255, 255, 0.06);
+  --fj-door-frame: linear-gradient(180deg, #3b3b44 0%, #23232a 55%, #17171c 100%);
+  --fj-door-leaf: linear-gradient(160deg, #272730 0%, #17171d 60%, #111115 100%);
+  --fj-door-interior: linear-gradient(180deg, #23232b 0%, #15151a 100%);
+  --fj-door-glow: radial-gradient(ellipse at 50% 45%, rgba(244, 244, 250, 0.22), rgba(212, 212, 220, 0.05) 58%, transparent 80%);
+  --fj-shadow: 0 24px 52px rgba(0, 0, 0, 0.54);
+  --fj-btn-bg: linear-gradient(135deg, #f8fafc 0%, #e4e4e7 55%, #d4d4d8 100%);
+  --fj-btn-ink: #0a0a0c;
+}
+
+[data-theme="light"] {
+  --fj-ink: #141417;
+  --fj-ink-muted: #4b5563;
+  --fj-ink-dim: #6b7280;
+  --fj-silver: #3f3f46;
+  --fj-edge: rgba(15, 23, 42, 0.12);
+  --fj-edge-strong: rgba(15, 23, 42, 0.3);
+  --fj-desk-top: linear-gradient(135deg, #ffffff 0%, #eef2f7 60%, #e2e8f0 100%);
+  --fj-desk-front: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  --fj-surface: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
+  --fj-chip-bg: rgba(15, 23, 42, 0.055);
+  --fj-door-frame: linear-gradient(180deg, #e5eaf2 0%, #cfd7e3 55%, #bac4d4 100%);
+  --fj-door-leaf: linear-gradient(160deg, #f8fafc 0%, #e6ecf5 58%, #d5dde9 100%);
+  --fj-door-interior: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+  --fj-door-glow: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.95), rgba(203, 213, 225, 0.35) 60%, transparent 82%);
+  --fj-shadow: 0 22px 42px rgba(15, 23, 42, 0.13);
+  --fj-btn-bg: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  --fj-btn-ink: #f8fafc;
+}
+
+/* ==================== SHARED TYPOGRAPHY & SPARKLES ==================== */
+.fj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fj-ink-muted);
+  margin-bottom: 10px;
+}
+
+.fj-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.fj-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  color: var(--fj-ink);
+  margin: 0 0 12px;
+}
+
+.fj-subtitle {
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.56;
+  color: var(--fj-ink-muted);
+  margin: 0;
+}
+
+.fj-speech {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fj-ink);
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-edge-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 260ms ease, transform 280ms var(--fj-ease);
+}
+
+[data-theme="light"] .fj-speech {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.fj-sparkle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 280ms var(--fj-ease), transform 280ms var(--fj-ease);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.fj-sparkle::before,
+.fj-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--fj-silver);
+  border-radius: 2px;
+}
+
+.fj-sparkle::before { width: 2px; height: 100%; }
+.fj-sparkle::after { width: 100%; height: 2px; }
+
+@keyframes fjFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes fjTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.84) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+
+/* ==================== 1. FREE NOTE GENERATION — LAZY BOO'S WORKSTATION ==================== */
+#try-free.fj-workstation-section {
+  position: relative;
+  padding: 88px 0 84px;
+  overflow-x: clip;
+}
+
+.fj-ws-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fj-ws-head {
+  text-align: center;
+  max-width: 600px;
+  margin-bottom: 28px;
+  opacity: calc(0.25 + var(--ws-enter, 1) * 0.75);
+  transform: translate3d(0, calc((1 - var(--ws-enter, 1)) * 18px), 0);
+  transition: opacity 420ms var(--fj-ease), transform 480ms var(--fj-ease);
+}
+
+/* 3D Minimalist Workstation Stage */
+.fj-ws-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 238px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 22px;
+}
+
+.fj-ws-speech-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  white-space: nowrap;
+}
+
+.fj-ws-halo {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  width: 280px;
+  height: 180px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.11), transparent 70%);
+  pointer-events: none;
+}
+
+[data-theme="light"] .fj-ws-halo {
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.06), transparent 70%);
+}
+
+/* Lazy Boo behind the workstation desk */
+.fj-ws-boo {
+  position: relative;
+  z-index: 5;
+  width: 152px;
+  margin-bottom: -16px;
+  opacity: var(--ws-boo, 1);
+  transform: translate3d(0, calc((1 - var(--ws-boo, 1)) * 22px), 0);
+  transition: transform 340ms var(--fj-ease), opacity 320ms ease;
+}
+
+.fj-ws-boo-inner {
+  animation: fjFloat 4.8s ease-in-out infinite;
+  transition: transform 280ms var(--fj-ease);
+}
+
+#try-free.is-offscreen .fj-ws-boo-inner,
+#try-free.is-offscreen .fj-sparkle {
+  animation-play-state: paused !important;
+}
+
+#try-free[data-ws-state="focus"] .fj-ws-boo-inner {
+  transform: translateY(-4px) scale(1.03);
+}
+
+#try-free[data-ws-state="valid"] .fj-ws-boo-inner {
+  transform: translateY(-7px) scale(1.04);
+}
+
+#try-free[data-ws-state="working"] .fj-ws-boo-inner {
+  transform: translateY(-2px) scale(1.02);
+}
+
+#try-free[data-ws-state="success"] .fj-ws-boo-inner {
+  transform: translateY(-10px) scale(1.06);
+}
+
+.fj-ws-boo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.38));
+  user-select: none;
+}
+
+[data-theme="light"] .fj-ws-boo img {
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.16));
+}
+
+/* Slim Graphite / Brushed Silver 3D Desk */
+.fj-ws-desk {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 440px;
+  opacity: var(--ws-desk, 1);
+  transform: translate3d(0, calc((1 - var(--ws-desk, 1)) * 18px), 0) scaleX(calc(0.92 + var(--ws-desk, 1) * 0.08));
+  transition: transform 360ms var(--fj-ease), opacity 320ms ease;
+}
+
+.fj-ws-desk-top {
+  height: 16px;
+  border-radius: 10px 10px 3px 3px;
+  background: var(--fj-desk-top);
+  border: 1px solid var(--fj-edge-strong);
+  border-bottom: none;
+  transform: perspective(500px) rotateX(24deg);
+  transform-origin: bottom center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.fj-ws-desk-front {
+  height: 10px;
+  border-radius: 0 0 8px 8px;
+  background: var(--fj-desk-front);
+  border: 1px solid var(--fj-edge);
+  border-top: 1px solid var(--fj-edge-strong);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="light"] .fj-ws-desk-front {
+  box-shadow: 0 14px 26px rgba(15, 23, 42, 0.12);
+}
+
+/* Contextual floating document slips around the desk */
+.fj-ws-doc {
+  position: absolute;
+  z-index: 4;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-edge);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.65rem;
+  color: var(--fj-ink-muted);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+  opacity: calc(var(--ws-docs, 1) * 0.92);
+  transition: transform 380ms var(--fj-ease), opacity 320ms ease;
+  pointer-events: none;
+}
+
+.fj-ws-doc--left {
+  left: 16px;
+  bottom: 58px;
+  transform: translate3d(0, calc((1 - var(--ws-docs, 1)) * 16px), 0) rotate(-7deg);
+}
+
+.fj-ws-doc--right {
+  right: 16px;
+  bottom: 66px;
+  transform: translate3d(0, calc((1 - var(--ws-docs, 1)) * 16px), 0) rotate(6deg);
+}
+
+#try-free[data-ws-state="working"] .fj-ws-doc--left {
+  transform: translate3d(44px, -10px, 0) rotate(-2deg);
+  border-color: var(--fj-edge-strong);
+}
+
+#try-free[data-ws-state="working"] .fj-ws-doc--right {
+  transform: translate3d(-44px, -10px, 0) rotate(2deg);
+  border-color: var(--fj-edge-strong);
+}
+
+/* Flying Document Icon triggered when user pastes a link */
+.fj-fly-doc {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  z-index: 15;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-edge-strong);
+  color: var(--fj-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.8);
+  pointer-events: none;
+}
+
+.fj-fly-doc.is-flying {
+  animation: fjDocFlyToLaptop 520ms var(--fj-ease) forwards;
+}
+
+@keyframes fjDocFlyToLaptop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+  25% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -88px) scale(0.55); }
+}
+
+/* Mini Completed Notebook badge on successful generation */
+.fj-ws-done-note {
+  position: absolute;
+  right: 36px;
+  bottom: 34px;
+  z-index: 9;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--fj-surface);
+  border: 1px solid var(--fj-edge-strong);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--fj-ink);
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  transition: opacity 320ms var(--fj-ease), transform 360ms var(--fj-ease);
+  pointer-events: none;
+}
+
+#try-free[data-ws-state="success"] .fj-ws-done-note {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.fj-ws-sp-1 { top: 44px; right: 122px; }
+.fj-ws-sp-2 { top: 68px; left: 120px; width: 9px; height: 9px; }
+
+#try-free[data-ws-state="idle"] .fj-ws-sp-1,
+#try-free[data-ws-state="valid"] .fj-ws-sp-1,
+#try-free[data-ws-state="success"] .fj-sparkle {
+  opacity: 0.9;
+  transform: scale(1);
+  animation: fjTwinkle 2.2s ease-in-out infinite;
+}
+
+/* Stable, Centered Generation Form below the Workstation */
+.fj-ws-form-wrap {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#try-free .guest-generator-form {
+  width: 100%;
+}
+
+#try-free .url-input-shell {
+  transition: border-color 200ms ease, box-shadow 220ms ease;
+}
+
+#try-free .url-input-shell:focus-within {
+  border-color: var(--fj-edge-strong);
+  box-shadow: 0 0 0 3px rgba(212, 212, 220, 0.14);
+}
+
+[data-theme="light"] #try-free .url-input-shell:focus-within {
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+}
+
+/* Validation checkmark (only shown after actual remote validation succeeds) */
+.fj-url-valid-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fj-ink);
+  color: #0b0b0e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 220ms var(--fj-ease), transform 220ms var(--fj-ease);
+}
+
+[data-theme="light"] .fj-url-valid-check {
+  color: #ffffff;
+}
+
+.fj-url-valid-check.is-valid {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Metallic shimmer + arrow glide on Generate Free Note button */
+#try-free .btn-generate-metallic {
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms var(--fj-ease), box-shadow 200ms ease;
+}
+
+#try-free .btn-generate-metallic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.38) 48%, transparent 74%);
+  transform: translateX(-130%);
+  transition: transform 620ms var(--fj-ease);
+  pointer-events: none;
+}
+
+#try-free .btn-generate-metallic:hover::after {
+  transform: translateX(130%);
+}
+
+#try-free .btn-generate-metallic:hover .gen-arrow-icon {
+  transform: translateX(4px);
+}
+
+#try-free .btn-generate-metallic .gen-arrow-icon {
+  transition: transform 180ms var(--fj-ease);
+}
+
+#try-free .btn-generate-metallic:active {
+  transform: scale(0.985);
+}
+
+.fj-ws-footnote {
+  font-size: 0.82rem;
+  color: var(--fj-ink-muted);
+  text-align: center;
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+#try-free .guest-processing-box,
+#try-free .guest-limit-banner,
+#try-free .guest-output-panel {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* ==================== 2. FINAL CTA — THE DOOR TO SMARTER LEARNING ==================== */
+#final-cta.fj-doorway-section {
+  position: relative;
+  padding: 0;
+  overflow-x: clip;
+}
+
+.fj-door-track {
+  position: relative;
+  min-height: 185vh;
+}
+
+.fj-door-sticky {
+  position: sticky;
+  top: 76px;
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  padding: 36px 0 44px;
+}
+
+.fj-door-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.fj-door-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.fj-door-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(2.15rem, 4.3vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--fj-ink);
+  margin: 0;
+}
+
+.fj-door-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.fj-door-char {
+  display: inline-block;
+  opacity: 0;
+  will-change: opacity, filter, transform;
+}
+
+#final-cta.is-door-heading-visible .fj-door-char {
+  animation: fjCharFadeIn 520ms var(--fj-ease) calc(60ms + var(--ci, 0) * 26ms) both;
+}
+
+@keyframes fjCharFadeIn {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fj-door-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.fj-cta-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: var(--fj-btn-bg);
+  color: var(--fj-btn-ink);
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  transition: transform 180ms var(--fj-ease), box-shadow 200ms ease;
+}
+
+.fj-cta-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.42) 48%, transparent 74%);
+  transform: translateX(-130%);
+  transition: transform 600ms var(--fj-ease);
+  pointer-events: none;
+}
+
+.fj-cta-primary:hover::after {
+  transform: translateX(130%);
+}
+
+.fj-cta-primary:hover {
+  transform: translateY(-2px);
+}
+
+.fj-cta-primary:active {
+  transform: scale(0.975);
+}
+
+.fj-cta-primary svg {
+  transition: transform 180ms var(--fj-ease);
+}
+
+.fj-cta-primary:hover svg {
+  transform: translateX(4px);
+}
+
+.fj-cta-primary:focus-visible,
+.fj-cta-login-link:focus-visible {
+  outline: 2px solid var(--fj-silver);
+  outline-offset: 3px;
+}
+
+.fj-cta-secondary {
+  font-size: 0.92rem;
+  color: var(--fj-ink-muted);
+}
+
+.fj-cta-login-link {
+  color: var(--fj-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--fj-edge-strong);
+  padding-bottom: 2px;
+  margin-left: 5px;
+  transition: border-color 180ms ease, opacity 180ms ease;
+}
+
+.fj-cta-login-link:hover {
+  border-bottom-color: var(--fj-ink);
+}
+
+/* ==================== 3D ARCHITECTURAL METALLIC DOORWAY ==================== */
+.fj-door-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
+/* Clean Architectural Foundation Floor */
+.fj-door-floor {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--fj-edge-strong) 18%, var(--fj-edge-strong) 82%, transparent);
+  pointer-events: none;
+}
+
+.fj-door-speech {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  z-index: 15;
+  opacity: var(--door-welcome, 0);
+  transform: translate3d(0, calc((1 - var(--door-welcome, 0)) * 10px), 0);
+}
+
+/* Doorway Outer Metallic Frame */
+.fj-door-assembly {
+  position: relative;
+  width: 226px;
+  height: 292px;
+  perspective: 1200px;
+  opacity: var(--door-arrive, 1);
+  transform: translate3d(0, calc((1 - var(--door-arrive, 1)) * 28px), 0);
+  will-change: transform, opacity;
+}
+
+.fj-door-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--fj-door-frame);
+  border: 1.5px solid var(--fj-edge-strong);
+  border-bottom: none;
+  box-shadow: var(--fj-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: box-shadow 300ms ease;
+}
+
+#final-cta.is-door-lit .fj-door-frame {
+  box-shadow: var(--fj-shadow), 0 0 36px rgba(235, 235, 244, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* Interior Study Workspace revealed inside the open doorway */
+.fj-door-interior {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px 10px 0 0;
+  background: var(--fj-door-interior);
+  border: 1px solid var(--fj-edge);
+  border-bottom: none;
+  overflow: hidden;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fj-door-light {
+  position: absolute;
+  inset: 0;
+  background: var(--fj-door-glow);
+  opacity: var(--door-open, 0);
+  pointer-events: none;
+}
+
+.fj-mini-ws-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fj-ink-muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--fj-edge);
+  opacity: var(--door-open, 0);
+}
+
+.fj-mini-ws-card {
+  position: relative;
+  z-index: 1;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--fj-chip-bg);
+  border: 1px solid var(--fj-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: var(--door-open, 0);
+  transform: translateY(calc((1 - var(--door-open, 0)) * 10px));
+}
+
+.fj-mini-ws-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fj-ink);
+}
+
+.fj-mini-ws-sub {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.6rem;
+  color: var(--fj-ink-muted);
+}
+
+/* Hinged 3D Charcoal / Graphite Door Leaf */
+.fj-door-leaf {
+  position: absolute;
+  inset: 12px 12px 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--fj-door-leaf);
+  border: 1px solid var(--fj-edge-strong);
+  border-bottom: none;
+  transform-origin: left center;
+  transform: rotateY(calc(var(--door-open, 0) * -108deg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 10px 0 24px rgba(0, 0, 0, 0.35);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  will-change: transform;
+}
+
+.fj-door-panel-line {
+  width: 72%;
+  height: 78%;
+  border-radius: 7px;
+  border: 1px solid var(--fj-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fj-door-handle {
+  position: absolute;
+  right: 16px;
+  top: 52%;
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fj-silver);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Lazy Boo approaching & welcoming beside the doorway */
+.fj-door-boo {
+  position: absolute;
+  left: 14px;
+  bottom: 22px;
+  width: 144px;
+  z-index: 10;
+  opacity: var(--door-arrive, 1);
+  transform: translate3d(calc(var(--door-boo-x, 0) * 1px), calc(var(--door-boo-y, 0) * 1px), 0);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.fj-door-boo-inner {
+  animation: fjFloat 4.8s ease-in-out infinite;
+}
+
+#final-cta.is-offscreen .fj-door-boo-inner,
+#final-cta.is-offscreen .fj-sparkle {
+  animation-play-state: paused !important;
+}
+
+.fj-door-boo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.4));
+  user-select: none;
+}
+
+[data-theme="light"] .fj-door-boo img {
+  filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.18));
+}
+
+.fj-door-sp-1 { top: 44px; left: 90px; }
+.fj-door-sp-2 { top: 82px; right: 48px; width: 9px; height: 9px; }
+
+#final-cta.is-door-welcome .fj-sparkle {
+  opacity: 0.95;
+  transform: scale(1.06);
+  animation: fjTwinkle 2s ease-in-out infinite;
+}
+
+/* ==================== RESPONSIVE: TABLET & MOBILE (< 960px) ==================== */
+@media (max-width: 959px) {
+  #try-free.fj-workstation-section {
+    padding: 64px 0 60px;
+  }
+
+  .fj-ws-stage {
+    height: 204px;
+    max-width: 380px;
+  }
+
+  .fj-ws-boo {
+    width: 124px;
+  }
+
+  .fj-ws-doc {
+    display: none;
+  }
+
+  .fj-door-track {
+    min-height: auto;
+  }
+
+  .fj-door-sticky {
+    position: relative;
+    top: 0;
+    min-height: auto;
+    padding: 56px 0 68px;
+  }
+
+  .fj-door-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .fj-door-copy {
+    align-items: center;
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .fj-door-actions {
+    justify-content: center;
+  }
+
+  .fj-door-stage {
+    height: 300px;
+    max-width: 340px;
+  }
+
+  .fj-door-assembly {
+    width: 186px;
+    height: 244px;
+  }
+
+  .fj-door-boo {
+    width: 112px;
+    left: 6px;
+  }
+}
+
+/* ==================== REDUCED MOTION: STATIC ACCESSIBLE FALLBACK ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .fj-ws-boo-inner,
+  .fj-door-boo-inner,
+  .fj-sparkle {
+    animation: none !important;
+  }
+
+  .fj-ws-head,
+  .fj-ws-boo,
+  .fj-ws-desk,
+  .fj-ws-doc,
+  .fj-door-char,
+  .fj-door-assembly,
+  .fj-door-boo,
+  .fj-door-speech,
+  .fj-mini-ws-bar,
+  .fj-mini-ws-card {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .fj-door-track {
+    min-height: auto !important;
+  }
+
+  .fj-door-sticky {
+    position: relative !important;
+    top: 0 !important;
+    min-height: auto !important;
+    padding: 64px 0 72px !important;
+  }
+
+  .fj-door-leaf {
+    transform: rotateY(-102deg) !important;
+  }
+
+  .fj-door-light {
+    opacity: 1 !important;
+  }
+}

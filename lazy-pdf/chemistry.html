@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lazy Notes PDF test</title>
+<style>body{font:17px system-ui;margin:8%}button,input{font:inherit;padding:.6em;border-radius:12px;border:1px solid #aaa}button{cursor:pointer}.pdf-rename-overlay{position:fixed;inset:0;background:#2228;display:grid;place-items:center}.pdf-rename-dialog{background:white;padding:2em;border-radius:24px;width:min(75vw,420px)}input{display:block;box-sizing:border-box;width:100%}.btn-primary{background:black;color:white;margin-left:1em}</style>
+<h1>Lazy Notes</h1><button id="export">Download sample notes</button>
+<script src="jspdf.umd.min.js"></script>
+<script src="math-config.js"></script>
+<script src="tex-svg.js"></script>
+<script src="lazy-notes-pdf.js"></script>
+<script>
+const sample={meta:{title:'Chemistry • Measurements, moles and solutions'},notes:{topics:[
+{heading:'Uncertainty in measurement',summary:'Scientific notation makes very large and very small measurements easier to compare.',bullets:[
+'Scientific notation: Write a nonzero value as $N \\times 10^n$, where $1 \\leq |N| < 10$ and n is an integer.',
+'Significant figures: Count all nonzero digits and zeros between them. Leading zeros only locate the decimal point.',
+'Rounding: Keep the last retained digit if the next digit is below 5. Increase it by one if the next digit is above 5. For an exact tie, follow the specified rounding rule.'],
+examples:['Scientific notation: $0.000567 = 5.67 \\times 10^{-4}$. The exponent is negative because the original number is smaller than one.','Significant figures: 250 can be ambiguous. Write $2.5 \\times 10^2$ for two significant figures or 250.0 for four.']},
+{heading:'Laws of chemical combination',bullets:[
+'Conservation of mass: In a closed system, the total mass of the reactants equals the total mass of the products.',
+'Constant proportions: A pure compound always contains its elements in the same ratio by mass.',
+'Multiple proportions: When two elements form more than one compound, the masses of one that combine with a fixed mass of the other are in small whole-number ratios.',
+"Gay-Lussac's law: At the same temperature and pressure, the volumes of reacting gases and gaseous products are in simple whole-number ratios.",
+"Avogadro's law: Equal volumes of gases at the same temperature and pressure contain equal numbers of molecules."],examples:['Water (H2O) has a hydrogen-to-oxygen mass ratio of about 1 to 8. A 9 g sample contains approximately 1 g of hydrogen and 8 g of oxygen.']},
+{heading:'Atomic mass and the mole',bullets:['Atomic mass unit: One unified atomic mass unit (u) is $\\frac{1}{12}$ of the mass of a free carbon-12 atom at rest in its ground state.',"Mole: One mole contains exactly $6.02214076 \\times 10^{23}$ specified entities. These can be atoms, molecules or ions.",'Molar volume: At 0 °C and 1 bar, one mole of an ideal gas occupies about 22.7 L. At 0 °C and 1 atm, it occupies about 22.4 L.'],
+formulas:['n = \\frac{w}{M} (n: amount in mol, w: mass in g, M: molar mass in g/mol)','n = \\frac{N}{N_A} (N: number of entities, $N_A$: Avogadro constant)','V = n imes 22.7 (V: volume in litres at 0 °C and 1 bar, n: amount in mol)'],
+examples:['Mass to moles: For 36 g of water with a molar mass of about 18 g/mol, the amount is $36/18 = 2$ mol.','Particle count: Two moles of water contain about $1.2044 \\times 10^{24}$ molecules.']},
+{heading:'Stoichiometry and the limiting reagent',bullets:['Stoichiometry: Coefficients in a balanced equation give the mole ratios.','Limiting reagent: The reactant consumed first determines the maximum possible yield.','Excess reagent: Some of this reactant remains when the limiting reagent runs out.'],examples:['Divide moles by each coefficient. The smallest ratio identifies the limiting reagent.']},
+{heading:'Concentration terms',summary:'Check whether the denominator refers to the entire solution or just the solvent.',bullets:['Molarity (M): Moles of solute per litre of solution.','Molality (m): Moles of solute per kilogram of solvent.','Mole fraction: Moles of one component divided by the total moles of all components.','Mass percent: Divide the mass of solute by the mass of solution and multiply by 100.'],
+formulas:['M = \\frac{n_{\\mathrm{solute}}}{V_{\\mathrm{solution}}\\,(\\mathrm{L})}','m = \\frac{n_{\\mathrm{solute}}}{m_{\\mathrm{solvent}}\\,(\\mathrm{kg})}','x_A = \\frac{n_A}{n_A+n_B} (A: first component of a two-component mixture)'],
+examples:['Molarity: Dissolve 0.50 mol of solute and make the final solution volume 2.0 L. The molarity is 0.25 mol/L.']}
+],keyTakeaways:['In scientific notation, place the decimal after the first nonzero digit.','Use scientific notation to show exactly which trailing zeros are significant.','One mole contains approximately $6.022 \\times 10^{23}$ entities.','Use the limiting reagent to calculate the theoretical yield.','Molarity varies with temperature as volume changes. Molality depends on mass.','The mole fractions of all components in a mixture add up to 1.']}};
+document.getElementById('export').onclick=()=>LazyNotesPDF.downloadStudyNotesPDF(sample);
+</script></html>

@@ -1,0 +1,657 @@
+/* ==========================================================================
+   Lazy Notes — Shared Premium 8-Digit OTP Verification Component
+   Used across: Signup Verification, Forgot Password & Settings OTP Reset
+   Palette: Atomic Grey, Black & Brushed Liquid Silver (Dark + Light Mode)
+   ========================================================================== */
+
+.ln-otp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  padding: 0.45rem 0 0.15rem;
+  animation: lnOtpSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ln-otp-card[hidden] {
+  display: none !important;
+}
+
+@keyframes lnOtpSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Minimal top utility bar (back arrow + close button) */
+.ln-otp-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.ln-otp-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.ln-otp-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.ln-otp-nav-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] .ln-otp-nav-btn {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+  color: #475569;
+}
+
+[data-theme="light"] .ln-otp-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.24);
+  color: #0f172a;
+}
+
+/* Lazy Boo Micro-Interaction Stage */
+.ln-otp-boo-stage {
+  --boo-look-x: 0px;
+  position: relative;
+  width: 96px;
+  height: 88px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.7rem;
+}
+
+.ln-otp-boo-img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  transform: translateX(var(--boo-look-x));
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.32));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+  animation: lnOtpBooEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    lnOtpBooBreathe 3.4s ease-in-out 420ms infinite;
+}
+
+@keyframes lnOtpBooEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lnOtpBooBreathe {
+  0%, 100% { transform: translateX(var(--boo-look-x)) translateY(0) scale(1); }
+  50% { transform: translateX(var(--boo-look-x)) translateY(-5px) scale(1.018); }
+}
+
+.ln-otp-boo-stage.is-loading .ln-otp-boo-img {
+  animation: lnOtpBooAnticipate 850ms ease-in-out infinite;
+}
+
+@keyframes lnOtpBooAnticipate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.045); }
+}
+
+.ln-otp-boo-stage.is-error .ln-otp-boo-img {
+  animation: lnOtpBooShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes lnOtpBooShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-5px) rotate(-4deg); }
+  45% { transform: translateX(5px) rotate(4deg); }
+  70% { transform: translateX(-3px) rotate(-2deg); }
+}
+
+.ln-otp-boo-stage.is-success .ln-otp-boo-img {
+  animation: lnOtpBooHappy 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes lnOtpBooHappy {
+  0% { transform: scale(0.92) translateY(6px); }
+  55% { transform: scale(1.08) translateY(-9px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Envelope badge beside Lazy Boo */
+.ln-otp-env-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 24, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f4f4f5;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.34);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+[data-theme="light"] .ln-otp-env-badge {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.ln-otp-boo-stage.is-resend .ln-otp-env-badge {
+  animation: lnOtpEnvFly 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lnOtpEnvFly {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: translate(26px, -22px) scale(0.8) rotate(-18deg); opacity: 0; }
+  46% { transform: translate(-22px, 14px) scale(0.75) rotate(12deg); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+.ln-otp-boo-stage.is-success .ln-otp-env-badge {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+/* Minimal silver sparkles on success */
+.ln-otp-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e4e4e7;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-theme="light"] .ln-otp-sparkle {
+  background: #64748b;
+  box-shadow: 0 0 6px rgba(100, 116, 139, 0.45);
+}
+
+.ln-otp-sparkle.s1 { top: 8px; left: 10px; }
+.ln-otp-sparkle.s2 { top: 4px; right: 12px; }
+.ln-otp-sparkle.s3 { bottom: 20px; left: 2px; }
+
+.ln-otp-boo-stage.is-success .ln-otp-sparkle {
+  animation: lnOtpSparklePop 520ms ease-out both;
+}
+
+.ln-otp-boo-stage.is-success .ln-otp-sparkle.s2 { animation-delay: 80ms; }
+.ln-otp-boo-stage.is-success .ln-otp-sparkle.s3 { animation-delay: 140ms; }
+
+@keyframes lnOtpSparklePop {
+  0% { opacity: 0; transform: scale(0.2); }
+  45% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(0.4) translateY(-10px); }
+}
+
+/* Typography */
+.ln-otp-title {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0 0 0.35rem;
+}
+
+.ln-otp-desc {
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0 0 0.25rem;
+}
+
+.ln-otp-email {
+  display: inline-block;
+  margin-bottom: 1.15rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  word-break: break-all;
+}
+
+[data-theme="light"] .ln-otp-email {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+/* 4 + 4 Grouped Glass OTP Input Boxes */
+.ln-otp-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ln-otp-boxes-stage {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ln-otp-groups {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.62rem;
+  width: 100%;
+  max-width: 392px;
+  transition: opacity 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ln-otp-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.34rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.ln-otp-sep {
+  width: 8px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .ln-otp-sep {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+.ln-otp-groups.is-shake {
+  animation: lnOtpGroupShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes lnOtpGroupShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-3px); }
+}
+
+.ln-otp-groups.is-success {
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+}
+
+/* Single Glass Digit Box with Liquid Mercury Focus Border */
+.ln-otp-digit {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  caret-color: var(--text-primary);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ln-otp-digit.is-filled {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.ln-otp-digit.is-pop {
+  animation: lnOtpDigitPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes lnOtpDigitPop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.ln-otp-digit:focus {
+  border-color: rgba(244, 244, 245, 0.9);
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
+  animation: lnOtpMercuryBorder 1.8s ease-in-out infinite;
+}
+
+@keyframes lnOtpMercuryBorder {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(161, 161, 170, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    border-color: rgba(212, 212, 216, 0.98);
+  }
+}
+
+.ln-otp-groups.is-error .ln-otp-digit {
+  border-color: rgba(248, 113, 113, 0.75);
+  background: rgba(239, 68, 68, 0.08);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12);
+  animation: none;
+}
+
+[data-theme="light"] .ln-otp-digit {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+}
+
+[data-theme="light"] .ln-otp-digit.is-filled {
+  border-color: rgba(15, 23, 42, 0.34);
+  background: #ffffff;
+}
+
+[data-theme="light"] .ln-otp-digit:focus {
+  border-color: #18181b;
+  background: #ffffff;
+  animation: lnOtpMercuryBorderLight 1.8s ease-in-out infinite;
+}
+
+@keyframes lnOtpMercuryBorderLight {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.12), inset 0 1px 0 #ffffff;
+    border-color: #18181b;
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.2), inset 0 1px 0 #ffffff;
+    border-color: #475569;
+  }
+}
+
+[data-theme="light"] .ln-otp-groups.is-error .ln-otp-digit {
+  border-color: rgba(220, 38, 38, 0.68);
+  background: rgba(254, 242, 242, 0.9);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+}
+
+/* Centered Green Checkmark replacing OTP boxes on success */
+.ln-otp-success-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  background: #10b981;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+  transition: opacity 260ms ease 120ms, transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms;
+}
+
+.ln-otp-success-mark.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Compact Inline Feedback (reserved height = ZERO layout shift) */
+.ln-otp-feedback {
+  min-height: 22px;
+  margin: 0.55rem 0 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: transparent;
+  transition: color 180ms ease;
+}
+
+.ln-otp-feedback.is-error {
+  color: #f87171;
+}
+
+[data-theme="light"] .ln-otp-feedback.is-error {
+  color: #dc2626;
+}
+
+.ln-otp-feedback.is-info {
+  color: #34d399;
+}
+
+[data-theme="light"] .ln-otp-feedback.is-info {
+  color: #059669;
+}
+
+/* Full-width Verify Button with Mercury Loading Sweep */
+.ln-otp-verify-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ln-otp-verify-btn.is-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: lnOtpMercurySweep 1.15s ease-in-out infinite;
+}
+
+@keyframes lnOtpMercurySweep {
+  to { transform: translateX(100%); }
+}
+
+.ln-otp-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: authSpin 0.65s linear infinite;
+}
+
+.ln-otp-spinner[hidden] {
+  display: none !important;
+}
+
+/* Circular Progress Resend Row */
+.ln-otp-footer {
+  width: 100%;
+  margin-top: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ln-otp-resend-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.ln-otp-timer-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ln-otp-timer-wrap[hidden] {
+  display: none !important;
+}
+
+.ln-otp-ring {
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+
+.ln-otp-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 2.2;
+}
+
+[data-theme="light"] .ln-otp-ring-track {
+  stroke: rgba(15, 23, 42, 0.14);
+}
+
+.ln-otp-ring-fill {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 50.27;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 250ms linear;
+}
+
+.ln-otp-resend-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  animation: lnOtpSlideUp 220ms ease both;
+}
+
+.ln-otp-resend-btn[hidden] {
+  display: none !important;
+}
+
+.ln-otp-resend-btn:hover {
+  opacity: 0.8;
+}
+
+.ln-otp-change-btn {
+  background: none;
+  border: none;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.ln-otp-change-btn:hover {
+  color: var(--text-primary);
+}
+
+/* Small Mobile Fit (320px–420px) */
+@media (max-width: 440px) {
+  .ln-otp-groups {
+    gap: 0.42rem;
+  }
+
+  .ln-otp-group {
+    gap: 0.24rem;
+  }
+
+  .ln-otp-sep {
+    width: 6px;
+  }
+
+  .ln-otp-digit {
+    height: 42px;
+    font-size: 1.06rem;
+    border-radius: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-otp-card,
+  .ln-otp-boo-img,
+  .ln-otp-boo-stage.is-loading .ln-otp-boo-img,
+  .ln-otp-boo-stage.is-error .ln-otp-boo-img,
+  .ln-otp-boo-stage.is-success .ln-otp-boo-img,
+  .ln-otp-boo-stage.is-resend .ln-otp-env-badge,
+  .ln-otp-boo-stage.is-success .ln-otp-sparkle,
+  .ln-otp-groups.is-shake,
+  .ln-otp-digit.is-pop,
+  .ln-otp-digit:focus,
+  .ln-otp-verify-btn.is-loading::after,
+  .ln-otp-spinner,
+  .ln-otp-resend-btn {
+    animation: none !important;
+  }
+
+  .ln-otp-digit,
+  .ln-otp-boo-img,
+  .ln-otp-groups,
+  .ln-otp-success-mark,
+  .ln-otp-ring-fill {
+    transition: none !important;
+  }
+}

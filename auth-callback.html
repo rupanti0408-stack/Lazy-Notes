@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <title>Completing Sign-In — Lazy Notes</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth-pages.css?v=4" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=57" />
+</head>
+<body class="auth-page-body" data-auth-page="callback">
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <header class="auth-page-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Lazy Notes Home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="32" height="32" /></span>
+        <span class="brand-text">
+          <span class="brand-name">Lazy Notes</span>
+          <span class="brand-sub">Stay Lazy, Learn Smart.</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-page-main">
+    <section class="auth-page-card auth-callback-card" aria-live="polite">
+      <div id="callback-loading" class="auth-callback-box">
+        <div class="callback-boo-stage">
+          <span class="callback-boo-bubble" aria-hidden="true">Opening your study desk...</span>
+          <img
+            src="assets/images/hero-ghost-mascot.png"
+            alt="Lazy Boo preparing your study workspace"
+            class="callback-boo-img"
+            width="116"
+            height="116"
+            decoding="async"
+          />
+          <div class="callback-boo-shadow" aria-hidden="true"></div>
+        </div>
+        <h1 class="auth-page-title callback-title">Completing Sign-In</h1>
+        <p class="auth-page-subtitle callback-subtitle">Verifying your session and preparing your study workspace...</p>
+        <div class="callback-progress-track" role="progressbar" aria-label="Completing sign-in">
+          <div class="callback-progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="callback-verified" class="auth-callback-box" hidden>
+        <div class="callback-boo-stage">
+          <span class="callback-boo-bubble" aria-hidden="true">You're all set!</span>
+          <img
+            src="assets/images/ghost-workflow.png"
+            alt="Happy Lazy Boo celebrating email verification"
+            class="callback-boo-img"
+            width="116"
+            height="119"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="callback-boo-shadow" aria-hidden="true"></div>
+        </div>
+        <h1 class="auth-page-title callback-title">Email Verified!</h1>
+        <p class="auth-page-subtitle callback-subtitle">Your Lazy Notes account is confirmed and ready. Sign in below to open your workspace.</p>
+        <a href="auth.html#login" class="btn btn-primary auth-full-btn">Sign In to Lazy Notes</a>
+      </div>
+
+      <div id="callback-error-boo" class="callback-error-boo" hidden>
+        <img
+          src="assets/images/boo-confused.png"
+          alt="Confused Lazy Boo"
+          class="callback-boo-error-img"
+          width="88"
+          height="90"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <div id="auth-error-banner" class="auth-alert auth-alert-error" role="alert" hidden></div>
+      <div id="auth-success-banner" class="auth-alert auth-alert-success" role="status" hidden></div>
+
+      <div id="callback-error-actions" class="auth-page-footer-links callback-error-actions" hidden>
+        <form id="callback-resend-form" class="callback-resend-form" novalidate>
+          <label for="callback-resend-email" class="callback-resend-label">Need a new verification code?</label>
+          <div class="callback-resend-row">
+            <input type="email" id="callback-resend-email" class="callback-resend-input" autocomplete="email" placeholder="Enter your email address" required />
+            <button type="submit" id="callback-resend-btn" class="btn btn-secondary btn-sm">Resend Code</button>
+          </div>
+        </form>
+        <a href="auth.html#login" class="btn btn-primary auth-full-btn">Return to Sign In</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+  <script src="js/shared/theme.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js?v=6"></script>
+  <script src="js/crypto-client.js"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/pages/auth-pages.js?v=8"></script>
+</body>
+</html>

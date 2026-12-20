@@ -1,0 +1,36 @@
+# Lazy Notes — Supabase Local & Edge Function Configuration
+# Documentation: https://supabase.com/docs/guides/cli/config
+
+project_id = "lazy-notes"
+
+[api]
+enabled = true
+port = 54321
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+
+# Authorization Policy (Phase 3 — Supabase Auth Integrated):
+# - `validate-url` is a lightweight public URL format helper protected by CORS,
+#   body-size caps, and per-IP rate limiting.
+# - `generate-notes` enforces strict server-side user access token verification
+#   against Supabase Auth (`/auth/v1/user` in `_shared/auth.ts`), supporting both
+#   asymmetric (ECC/ES256) and legacy HS256 JWTs without bypassing RLS. Unauthenticated
+#   or expired-token requests are rejected with HTTP 401 UNAUTHORIZED.
+
+# - `notes-crypto` enforces strict server-side user JWT verification via
+#   `_shared/auth.ts`, accesses wrapped DEKs strictly scoped to verified user.id,
+#   and executes all `public.notes` queries using the caller's JWT so RLS applies.
+
+[functions.validate-url]
+verify_jwt = false
+
+[functions.generate-notes]
+verify_jwt = false
+
+[functions.notes-crypto]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

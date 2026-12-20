@@ -1,0 +1,11 @@
+# Exclude backend code, migrations, tests, and local config from static deployments
+supabase/
+tests/
+.env
+.env.*
+.git/
+README.md
+scratch/
+lazy-pdf/demo.html
+lazy-pdf/chemistry.html
+lazy-pdf/README.md

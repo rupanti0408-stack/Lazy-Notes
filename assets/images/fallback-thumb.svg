@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="thumb-bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="55%" stop-color="#312E81" />
+      <stop offset="100%" stop-color="#4338CA" />
+    </linearGradient>
+    <radialGradient id="thumb-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 180) rotate(135) scale(520 380)">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#thumb-bg)" />
+  <rect width="1280" height="720" fill="url(#grid)" />
+  <rect width="1280" height="720" fill="url(#thumb-glow)" />
+
+  <!-- Subtle abstract study cards -->
+  <rect x="96" y="110" width="320" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.14" />
+  <rect x="96" y="146" width="220" height="12" rx="6" fill="#C7D2FE" fill-opacity="0.18" />
+  <rect x="860" y="540" width="324" height="84" rx="16" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.14" />
+  <rect x="888" y="566" width="160" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.3" />
+  <rect x="888" y="590" width="240" height="10" rx="5" fill="#C7D2FE" fill-opacity="0.22" />
+
+  <!-- Center play badge -->
+  <circle cx="640" cy="360" r="76" fill="#FFFFFF" fill-opacity="0.14" />
+  <circle cx="640" cy="360" r="56" fill="#FFFFFF" />
+  <path d="M626 334L668 360L626 386V334Z" fill="#4F46E5" />
+
+  <!-- Brand footer mark -->
+  <text x="96" y="610" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="700" fill="#FFFFFF" fill-opacity="0.9" letter-spacing="-0.02em">Lazy Notes</text>
+  <text x="96" y="644" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="500" fill="#C7D2FE" fill-opacity="0.85">Stay Lazy, Learn Smart.</text>
+</svg>

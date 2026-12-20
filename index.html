@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <meta name="description" content="Turn YouTube lectures into structured study notes, important timestamps and downloadable PDFs in seconds." />
+  <meta name="theme-color" content="#0D0D0D" />
+  <title>Lazy Notes — Stay Lazy, Learn Smart.</title>
+
+  <!-- Canonical & Social Preview Metadata (replace REPLACE_WITH_PRODUCTION_DOMAIN before deploying) -->
+  <link rel="canonical" href="https://REPLACE_WITH_PRODUCTION_DOMAIN/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Lazy Notes" />
+  <meta property="og:title" content="Lazy Notes — Stay Lazy, Learn Smart." />
+  <meta property="og:description" content="Turn YouTube lectures into structured study notes, important timestamps and downloadable PDFs in seconds." />
+  <meta property="og:url" content="https://REPLACE_WITH_PRODUCTION_DOMAIN/" />
+  <meta property="og:image" content="https://REPLACE_WITH_PRODUCTION_DOMAIN/assets/images/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Lazy Notes — Stay Lazy, Learn Smart." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lazy Notes — Stay Lazy, Learn Smart." />
+  <meta name="twitter:description" content="Turn YouTube lectures into structured study notes, important timestamps and downloadable PDFs in seconds." />
+  <meta name="twitter:image" content="https://REPLACE_WITH_PRODUCTION_DOMAIN/assets/images/og-preview.png" />
+
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+  <link rel="stylesheet" href="css/glass.css?v=3" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=55" />
+  <link rel="stylesheet" href="css/landing-story.css?v=5" />
+  <link rel="stylesheet" href="css/how-it-works-staircase.css?v=5" />
+  <link rel="stylesheet" href="css/about-features-motion.css?v=4" />
+  <link rel="stylesheet" href="css/final-journey.css?v=3" />
+  <link rel="stylesheet" href="css/editorial-footer.css?v=5" />
+  <noscript><style>[data-hero-animate],[data-story-reveal],.hero-split-char,.hero-mask-word,.hero-cta-1,.hero-cta-2,.hiw-block,.hiw-story-card,.hiw-summit-tag,.af-card,.af-completed-book,.af-nb-page--1,.af-nb-note-row,.ef-headline,.ef-cta-wrap,.ef-nav,.ef-legal-band,.ef-boo-perch,.ef-wordmark{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;}.af-nb-cover,.af-slip{opacity:0!important;}#story-intro{display:none!important;}</style></noscript>
+</head>
+<body>
+  <div class="atomic-ambient-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ==================== BRANDED ENTRANCE (<= 1.4s, ONCE/SESSION) ==================== -->
+  <div id="story-intro" class="story-intro" aria-hidden="true" hidden>
+    <div class="story-intro-inner">
+      <div class="story-intro-mark">
+        <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="36" height="36" />
+        <span>Lazy Notes</span>
+      </div>
+      <div class="story-intro-tagline">
+        <span>Stay Lazy. Learn Smart.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING GLASS NAVBAR ==================== -->
+  <div id="floating-nav-wrap" class="floating-nav-wrap">
+    <header class="floating-navbar" id="site-header">
+      <a href="index.html" class="brand" aria-label="Lazy Notes Home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="34" height="34" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Lazy Notes</span>
+          <span class="brand-sub">Stay Lazy, Learn Smart.</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link is-active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle light or dark mode" title="Toggle Sunrise / Sunset Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div id="landing-nav-guest" class="auth-nav-guest">
+          <a href="auth.html#login" class="btn btn-sm btn-ghost">Login</a>
+          <a href="auth.html#signup" class="btn btn-sm btn-primary" data-get-started-link>Get Started</a>
+        </div>
+
+        <div id="landing-nav-user" class="auth-nav-guest" hidden>
+          <a href="generate.html" class="btn btn-sm btn-primary">Open Workspace</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <!-- ==================== HERO SECTION — MEET LAZY BOO ==================== -->
+    <section id="home" class="story-hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="story-hero-grid">
+          <div class="story-hero-copy">
+            <span class="story-hero-kicker" data-hero-animate="0">YOUR AI-POWERED STUDY COMPANION</span>
+            <h1 id="hero-heading" class="story-hero-title" aria-label="Lazy Notes.">Lazy Notes.</h1>
+            <p class="story-hero-tagline" aria-label="Stay Lazy, Learn Smart.">
+              <span class="hero-mask-slot"><span class="hero-mask-word" style="--wi:0">Stay</span></span>
+              <span class="hero-mask-slot"><span class="hero-mask-word" style="--wi:1">Lazy,</span></span>
+              <span class="hero-mask-slot"><span class="hero-mask-word" style="--wi:2">Learn</span></span>
+              <span class="hero-mask-slot"><span class="hero-mask-word" style="--wi:3">Smart.</span></span>
+            </p>
+            <p class="story-hero-desc" data-hero-animate="2">
+              Turn hours of YouTube lectures into beautifully organized study notes, without doing the hard work yourself.
+            </p>
+            <div class="story-hero-actions">
+              <a href="#try-free" class="st-btn st-btn-primary hero-cta-1">Generate Your First Note</a>
+              <a href="#how-it-works" class="st-btn st-btn-secondary hero-cta-2">See How It Works</a>
+            </div>
+          </div>
+
+          <div class="story-hero-visual" id="hero-mascot-stage" data-hero-animate="4">
+            <div class="story-boo-ambient" aria-hidden="true"></div>
+            <svg class="story-sparkle sp-1" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5Z"/>
+            </svg>
+            <svg class="story-sparkle sp-2" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L13.8 9.2L21 11L13.8 12.8L12 20L10.2 12.8L3 11L10.2 9.2Z"/>
+            </svg>
+            <svg class="story-sparkle sp-3" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L13.6 9.4L21 11L13.6 12.6L12 20L10.4 12.6L3 11L10.4 9.4Z"/>
+            </svg>
+
+            <div class="story-boo-tilt" id="hero-mascot-tilt">
+              <div class="story-boo-float">
+                <img
+                  src="assets/images/hero-ghost-mascot.png"
+                  alt="Lazy Boo wearing black headphones and working on a laptop"
+                  class="story-boo-img"
+                  width="391"
+                  height="397"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION — FROM CHAOS TO CLARITY ==================== -->
+    <section id="about" class="about-section af-section" aria-labelledby="about-heading">
+      <div class="af-about-track" id="af-about-track">
+        <div class="af-sticky">
+          <div class="container">
+            <div class="af-about-head">
+              <h2 id="about-heading" class="section-title">Less Rewinding, More Actually Learning</h2>
+              <p class="section-subtitle">
+                Lazy Notes pulls the video's YouTube transcript and turns it into readable study notes you can search, save in your library, or export to PDF.
+              </p>
+            </div>
+
+            <div class="af-about-triptych">
+              <!-- LEFT CARD (Appears on scroll — Stage 02) -->
+              <article class="glass-card about-glass-card about-list-card af-card af-about-card af-about-card--left" data-about-card="1">
+                <span class="about-glass-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                </span>
+                <div class="feature-card-body">
+                  <h3>What Is Lazy Notes?</h3>
+                  <p>A clean study workspace that turns long lectures, tutorials, and university talks into structured summaries, key definitions, and revision checklists.</p>
+                </div>
+              </article>
+
+              <!-- CENTER MASCOT & CHAOS-TO-CLARITY ANIMATION -->
+              <div class="af-about-center">
+                <div class="af-chaos-stage">
+                  <span class="af-speech" id="af-about-speech" aria-live="polite">Hi! I turn long lectures into clean notes.</span>
+
+                  <div class="af-chaos-canvas" aria-hidden="true">
+                    <div class="af-chaos-halo"></div>
+                    <span class="af-sparkle af-about-sp-1"></span>
+                    <span class="af-sparkle af-about-sp-2"></span>
+                    <span class="af-sparkle af-about-sp-3"></span>
+
+                    <!-- Scattered Lecture Fragments -> Converge & Fold into Notebook -->
+                    <div class="af-slips-layer">
+                      <div class="af-slip af-slip--1"><strong>01:42:08</strong> Lecture</div>
+                      <div class="af-slip af-slip--2">Key Definition</div>
+                      <div class="af-slip af-slip--3">14:20 Formula</div>
+                      <div class="af-slip af-slip--4">• Core Concept</div>
+                      <div class="af-slip af-slip--5">Summary Notes</div>
+                    </div>
+
+                    <!-- Existing Lazy Boo Mascot (Centered, Frameless) -->
+                    <div class="af-about-boo">
+                      <div class="af-boo-float">
+                        <img src="assets/images/ghost-about.png" alt="Lazy Boo waving while holding a study notebook" width="205" height="246" loading="lazy" decoding="async" />
+                      </div>
+                    </div>
+                    <div class="af-about-shadow"></div>
+
+                    <!-- Completed Miniature Study Notebook (Stage 03) -->
+                    <div class="af-completed-book">
+                      <div class="af-cb-head">
+                        <span class="af-cb-title">Study Notes</span>
+                        <span class="af-cb-badge">
+                          <svg viewBox="0 0 16 16" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg>
+                        </span>
+                      </div>
+                      <div class="af-cb-lines">
+                        <div class="af-cb-line af-cb-line--strong"></div>
+                        <div class="af-cb-line af-cb-line--mid"></div>
+                        <div class="af-cb-line af-cb-line--short"></div>
+                        <div class="af-cb-line af-cb-line--mid"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT CARD (Appears on scroll — Stage 03) -->
+              <article class="glass-card about-glass-card about-list-card af-card af-about-card af-about-card--right" data-about-card="2">
+                <span class="about-glass-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </span>
+                <div class="feature-card-body">
+                  <h3>Purpose &amp; Student Benefits</h3>
+                  <p>Stop scrubbing through hour-long videos before exams. Review clear topic breakdowns, jump straight to key moments on YouTube, and study without distractions.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KEY FEATURES — THE NOTEBOOK UNFOLD ==================== -->
+    <section id="features" class="features-section af-section" aria-labelledby="features-heading">
+      <div class="af-features-track" id="af-features-track">
+        <div class="af-sticky">
+          <div class="container">
+            <div class="features-split-layout">
+              <div class="features-split-left">
+                <div class="features-split-heading">
+                  <h2 id="features-heading" class="section-title">Everything You Need Before an Exam</h2>
+                  <p class="section-subtitle">
+                    Every notebook comes with topic breakdowns, clickable timestamps, and instant PDF downloads.
+                  </p>
+                </div>
+
+                <div class="af-features-visual">
+                  <span class="af-speech" id="af-features-speech" aria-live="polite">You learn, I'll handle the notes!</span>
+
+                  <div class="af-notebook-stage" aria-hidden="true">
+                    <!-- Existing Lazy Boo Mascot beside the 3D Notebook -->
+                    <div class="af-feat-boo-wrap">
+                      <span class="af-sparkle af-feat-sp-1"></span>
+                      <span class="af-sparkle af-feat-sp-2"></span>
+                      <div class="af-boo-float">
+                        <img src="assets/images/ghost-features.png" alt="Lazy Boo pointing at your interactive digital notebook" width="138" height="141" loading="lazy" decoding="async" />
+                      </div>
+                    </div>
+
+                    <!-- 3D Interactive Digital Notebook -->
+                    <div class="af-nb-scene">
+                      <div class="af-nb-shadow"></div>
+                      <div class="af-nb-book">
+                        <div class="af-nb-spine"></div>
+
+                        <!-- Hinged Front Cover (Closed at 0-15%) -->
+                        <div class="af-nb-cover">
+                          <div class="af-nb-cover-brand">
+                            <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="24" height="24" />
+                            <span>Lazy Notes</span>
+                          </div>
+                          <span class="af-nb-cover-sub">Study Notebook</span>
+                        </div>
+
+                        <!-- Interior 3-Page Spread -->
+                        <div class="af-nb-pages">
+                          <!-- Page 01: Structured Notes & Summaries -->
+                          <div class="af-nb-page af-nb-page--1" data-nb-page="1">
+                            <div>
+                              <span class="af-nb-page-kicker">Page 01 · Notes</span>
+                              <div class="af-nb-page-title">Structured Summary</div>
+                            </div>
+                            <div class="af-nb-notes-list">
+                              <div class="af-nb-note-row af-nb-note-row--1"><strong>Topic:</strong> Core Concepts</div>
+                              <div class="af-nb-note-row af-nb-note-row--2"><strong>Def:</strong> Key terms highlighted</div>
+                              <div class="af-nb-note-row af-nb-note-row--3"><strong>Rev:</strong> Quick exam bullets</div>
+                            </div>
+                          </div>
+
+                          <!-- Page 02: Clickable Timestamps -->
+                          <div class="af-nb-page af-nb-page--2" data-nb-page="2">
+                            <div>
+                              <span class="af-nb-page-kicker">Page 02 · Timeline</span>
+                              <div class="af-nb-page-title">Clickable Timestamps</div>
+                            </div>
+                            <div class="af-nb-timeline-box">
+                              <div class="af-nb-scrubber">
+                                <div class="af-nb-scrubber-fill"></div>
+                                <div class="af-nb-playhead"></div>
+                              </div>
+                              <div class="af-nb-ts-row">
+                                <span class="af-nb-ts-chip">04:12</span>
+                                <span class="af-nb-ts-chip" id="af-nb-ts-target">11:45</span>
+                                <span class="af-nb-ts-chip">18:30</span>
+                              </div>
+                              <div class="af-nb-ts-caption">Jumps straight to the exact explanation.</div>
+                            </div>
+                          </div>
+
+                          <!-- Page 03: Instant PDF Downloads -->
+                          <div class="af-nb-page af-nb-page--3" data-nb-page="3">
+                            <div>
+                              <span class="af-nb-page-kicker">Page 03 · Export</span>
+                              <div class="af-nb-page-title">Offline Revision PDF</div>
+                            </div>
+                            <div class="af-nb-pdf-stage">
+                              <div class="af-nb-pdf-doc">
+                                <span class="af-nb-pdf-label">PDF</span>
+                                <svg class="af-dl-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v12"></path><polyline points="7 12 12 17 17 12"></polyline></svg>
+                              </div>
+                              <div class="af-nb-pdf-meta">
+                                <span class="af-nb-pdf-name">Lecture-Notes.pdf</span>
+                                <span class="af-nb-pdf-sub">Clean layout · Ready offline</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preserved 3 Feature Cards on the Right -->
+              <div class="features-grid features-list">
+                <article class="feature-card feature-list-card af-card" data-feature-card="1">
+                  <div class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                  </div>
+                  <div class="feature-card-body">
+                    <h3>Structured Notes &amp; Summaries</h3>
+                    <p>Clear summaries, topic breakdowns, key definitions, and revision checklists built directly from the lecture.</p>
+                  </div>
+                </article>
+
+                <article class="feature-card feature-list-card af-card" data-feature-card="2">
+                  <div class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  </div>
+                  <div class="feature-card-body">
+                    <h3>Clickable Timestamps</h3>
+                    <p>Every timestamp links to the exact moment in the video so you can revisit key explanations in one click.</p>
+                  </div>
+                </article>
+
+                <article class="feature-card feature-list-card af-card" data-feature-card="3">
+                  <div class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  </div>
+                  <div class="feature-card-body">
+                    <h3>Instant PDF Downloads</h3>
+                    <p>Download any study notebook as a clean, multi-page PDF right from your browser to revise offline anytime.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS — PROGRESSIVE STAIRCASE CONSTRUCTION ==================== -->
+    <section id="how-it-works" class="hiw-staircase-section" aria-labelledby="hiw-heading" data-active-step="0">
+      <div class="hiw-scroll-track" id="hiw-scroll-track">
+        <div class="hiw-sticky-stage">
+          <div class="container">
+            <div class="hiw-layout">
+              <!-- LEFT COLUMN: ACTIVE STORYTELLING & COMPACT DEMO -->
+              <div class="hiw-story-col">
+                <div class="hiw-head-copy">
+                  <span class="hiw-eyebrow">Three Steps to Smarter Learning</span>
+                  <h2 id="hiw-heading" class="hiw-title">Learning made effortless.</h2>
+                  <p class="hiw-subtitle">Three simple steps. A smarter way to study.</p>
+                </div>
+
+                <div class="hiw-cards-stack" aria-live="polite">
+                  <!-- CARD 01 — PASTE -->
+                  <article class="hiw-story-card" data-hiw-card="1">
+                    <div class="hiw-card-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    </div>
+                    <div class="hiw-card-body">
+                      <div class="hiw-panel-meta">
+                        <span class="hiw-panel-num">Step 01</span>
+                        <span class="hiw-panel-tag">Paste</span>
+                      </div>
+                      <h3 class="hiw-panel-title">Paste the link.</h3>
+                      <p class="hiw-panel-desc">Drop a YouTube lecture link and let Lazy Boo take it from there.</p>
+                    </div>
+                  </article>
+
+                  <!-- CARD 02 — GENERATE -->
+                  <article class="hiw-story-card" data-hiw-card="2">
+                    <div class="hiw-card-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </div>
+                    <div class="hiw-card-body">
+                      <div class="hiw-panel-meta">
+                        <span class="hiw-panel-num">Step 02</span>
+                        <span class="hiw-panel-tag">Generate</span>
+                      </div>
+                      <h3 class="hiw-panel-title">Let Boo do the work.</h3>
+                      <p class="hiw-panel-desc">Watch your lecture transform into structured topics, important concepts, and organized study material.</p>
+                    </div>
+                  </article>
+
+                  <!-- CARD 03 — LEARN -->
+                  <article class="hiw-story-card" data-hiw-card="3">
+                    <div class="hiw-card-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </div>
+                    <div class="hiw-card-body">
+                      <div class="hiw-panel-meta">
+                        <span class="hiw-panel-num">Step 03</span>
+                        <span class="hiw-panel-tag">Learn</span>
+                      </div>
+                      <h3 class="hiw-panel-title">Study smarter.</h3>
+                      <p class="hiw-panel-desc">Explore your interactive notebook, revisit important timestamps, and download your study notes.</p>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- THREE-STAGE PROGRESS INDICATOR -->
+                <div class="hiw-step-nav" aria-label="Jump to workflow step">
+                  <div class="hiw-step-pills" role="tablist">
+                    <button type="button" class="hiw-pill-btn" data-hiw-jump="1" role="tab" aria-selected="false"><span>01</span> Paste</button>
+                    <button type="button" class="hiw-pill-btn" data-hiw-jump="2" role="tab" aria-selected="false"><span>02</span> Generate</button>
+                    <button type="button" class="hiw-pill-btn" data-hiw-jump="3" role="tab" aria-selected="false"><span>03</span> Learn</button>
+                  </div>
+                  <div class="hiw-progress-rail" aria-hidden="true">
+                    <div class="hiw-progress-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT COLUMN: PROGRESSIVELY CONSTRUCTED 3D STAIRCASE + LAZY BOO -->
+              <div class="hiw-visual-col">
+                <div class="hiw-stage" id="hiw-stage">
+                  <div class="hiw-foundation" aria-hidden="true"></div>
+                  <div class="hiw-base-anchor" data-boo-anchor="0" aria-hidden="true"></div>
+
+                  <!-- Single continuous Lazy Boo instance -->
+                  <div class="hiw-boo-actor" id="hiw-boo-actor" aria-hidden="true">
+                    <div class="hiw-boo-halo"></div>
+                    <span class="hiw-sparkle hiw-sparkle--1"></span>
+                    <span class="hiw-sparkle hiw-sparkle--2"></span>
+                    <span class="hiw-sparkle hiw-sparkle--3"></span>
+                    <div class="hiw-boo-squash">
+                      <div class="hiw-boo-float">
+                        <img
+                          src="assets/images/hero-ghost-mascot.png"
+                          alt=""
+                          class="hiw-boo-img"
+                          width="104"
+                          height="108"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                    </div>
+                    <div class="hiw-boo-shadow"></div>
+                  </div>
+
+                  <!-- Pure Architectural 3-Tier Geometric Staircase -->
+                  <div class="hiw-staircase" aria-hidden="true">
+                    <div class="hiw-block hiw-block--1" data-hiw-block="1">
+                      <div class="hiw-block-top" data-boo-anchor="1"></div>
+                      <div class="hiw-block-front">
+                        <span class="hiw-engrave-num">01</span>
+                        <span class="hiw-engrave-label">Paste</span>
+                      </div>
+                    </div>
+
+                    <div class="hiw-block hiw-block--2" data-hiw-block="2">
+                      <div class="hiw-block-top" data-boo-anchor="2"></div>
+                      <div class="hiw-block-front">
+                        <span class="hiw-engrave-num">02</span>
+                        <span class="hiw-engrave-label">Generate</span>
+                      </div>
+                    </div>
+
+                    <div class="hiw-block hiw-block--3" data-hiw-block="3">
+                      <div class="hiw-block-top" data-boo-anchor="3"></div>
+                      <div class="hiw-block-front">
+                        <span class="hiw-engrave-num">03</span>
+                        <span class="hiw-engrave-label">Learn</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hiw-summit-tag">
+                  <span class="hiw-finale-line" aria-hidden="true"></span>
+                  <span class="hiw-finale-text">Paste. Generate. Master.</span>
+                  <span class="hiw-finale-line" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GUEST TRIAL GENERATOR — LAZY BOO'S WORKSTATION ==================== -->
+    <section id="try-free" class="guest-trial-section fj-workstation-section" aria-labelledby="guest-trial-heading" data-ws-state="idle">
+      <div class="container">
+        <div class="fj-ws-shell">
+          <div class="fj-ws-head">
+            <span class="fj-eyebrow">Your First Note Is On Us</span>
+            <h2 id="guest-trial-heading" class="fj-title">One link. Zero sign-up.</h2>
+            <p class="fj-subtitle">
+              Try Lazy Notes for free. Paste a YouTube lecture link and get your first study notebook.
+            </p>
+          </div>
+
+          <!-- 3D Minimalist Workstation Illustration -->
+          <div class="fj-ws-stage" id="fj-ws-stage">
+            <div class="fj-ws-speech-wrap">
+              <span class="fj-speech" id="fj-ws-speech" aria-live="polite">Got a lecture? Hand it over!</span>
+            </div>
+
+            <div class="fj-ws-halo" aria-hidden="true"></div>
+            <span class="fj-sparkle fj-ws-sp-1" aria-hidden="true"></span>
+            <span class="fj-sparkle fj-ws-sp-2" aria-hidden="true"></span>
+
+            <div class="fj-ws-doc fj-ws-doc--left" aria-hidden="true">04:12 Key Concept</div>
+            <div class="fj-ws-doc fj-ws-doc--right" aria-hidden="true">Summary · PDF</div>
+
+            <!-- Flying Document Icon on Paste -->
+            <span class="fj-fly-doc" id="fj-fly-doc" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </span>
+
+            <!-- Lazy Boo Sitting Behind Workstation -->
+            <div class="fj-ws-boo">
+              <div class="fj-ws-boo-inner">
+                <img
+                  id="fj-ws-boo-img"
+                  src="assets/images/boo-thumbs-up.png"
+                  alt="Lazy Boo giving a thumbs-up behind a laptop workstation ready to turn your lecture into notes"
+                  width="156"
+                  height="155"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+
+            <!-- Mini Completed Notebook Badge (Shown on Success) -->
+            <div class="fj-ws-done-note" aria-hidden="true">Study Note Ready ✓</div>
+
+            <!-- Slim Graphite / Brushed Silver 3D Desk -->
+            <div class="fj-ws-desk" aria-hidden="true">
+              <div class="fj-ws-desk-top"></div>
+              <div class="fj-ws-desk-front"></div>
+            </div>
+          </div>
+
+          <!-- Centered, Stable Functional Generation Form -->
+          <div class="fj-ws-form-wrap">
+            <form id="guest-generator-form" class="guest-generator-form" novalidate>
+              <label for="guest-url-input" class="sr-only">YouTube Video URL</label>
+              <div class="url-input-shell" id="guest-url-shell">
+                <span class="url-yt-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor"></polygon></svg>
+                </span>
+                <input
+                  type="url"
+                  id="guest-url-input"
+                  class="url-input-field"
+                  placeholder="Paste a YouTube lecture link (youtube.com/watch?v=... or youtu.be/...)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                />
+                <span class="fj-url-valid-check" id="fj-url-valid-check" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg>
+                </span>
+                <button type="button" id="guest-paste-btn" class="url-paste-btn" title="Paste YouTube URL from clipboard">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+                  <span>Paste</span>
+                </button>
+              </div>
+
+              <button type="submit" id="guest-generate-btn" class="btn-generate-metallic">
+                <svg class="gen-note-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                <span class="btn-label">Generate Free Note</span>
+                <svg class="gen-arrow-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+
+              <p id="guest-error" class="input-error" role="alert" hidden></p>
+            </form>
+
+            <p class="fj-ws-footnote">
+              No account required for your first note. Create a free account anytime to save notes to your personal library and generate more.
+            </p>
+          </div>
+
+          <!-- Guest Inline Loader -->
+          <div id="guest-processing" class="guest-processing-box" role="status" aria-live="polite" hidden>
+            <div class="atomic-loader" aria-hidden="true">
+              <span class="atomic-loader-ring"></span>
+              <span class="atomic-loader-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <strong id="guest-processing-title" class="processing-title">Generating your free study note...</strong>
+              <p id="guest-processing-sub" class="processing-subtitle">Extracting transcript and structuring notes with AI.</p>
+            </div>
+            <div class="progress-track atomic-progress-track">
+              <div class="progress-fill atomic-progress-indeterminate"></div>
+            </div>
+          </div>
+
+          <!-- Guest Limit Reached Banner -->
+          <div id="guest-limit-banner" class="guest-limit-banner" hidden>
+            <div>
+              <strong>Free guest preview used (1 of 1)</strong>
+              <p>Create a free account or log in to save notes to your personal library and generate up to 15 notes per day.</p>
+            </div>
+            <div class="guest-limit-actions">
+              <a href="auth.html#signup" class="btn btn-primary btn-sm">Create Free Account</a>
+              <a href="auth.html#login" class="btn btn-secondary btn-sm">Login</a>
+            </div>
+          </div>
+
+          <!-- Guest Generated Note Output (View & PDF Only — Saving Requires Account) -->
+          <div id="guest-output" class="guest-output-panel" hidden>
+            <div class="guest-output-header">
+              <div class="guest-output-thumb-wrap">
+                <img id="guest-video-thumb" src="assets/images/fallback-thumb.svg" alt="YouTube video thumbnail" />
+                <span id="guest-video-duration" class="video-duration-badge">00:00</span>
+              </div>
+              <div class="guest-output-meta">
+                <span id="guest-video-channel" class="guest-meta-channel">YouTube</span>
+                <h3 id="guest-video-title">Study Notes</h3>
+                <div class="guest-output-actions">
+                  <button type="button" id="guest-download-pdf-btn" class="btn btn-secondary btn-sm">Download PDF</button>
+                  <a href="auth.html#signup" class="btn btn-primary btn-sm">Sign Up to Save &amp; Generate More</a>
+                </div>
+                <p class="guest-save-notice">Guest notes cannot be saved to the cloud. Sign in or create a free account to save notes encrypted and unlock full workspace access.</p>
+              </div>
+            </div>
+
+            <div class="guest-output-body">
+              <div class="guest-note-block">
+                <h4>Overview &amp; Summary</h4>
+                <p id="guest-note-overview"></p>
+                <p id="guest-note-summary"></p>
+              </div>
+              <div class="guest-note-block">
+                <h4>Topic-Wise Study Notes</h4>
+                <div id="guest-note-topics" class="guest-topics-list"></div>
+              </div>
+              <div class="guest-note-block">
+                <h4>Key Takeaways</h4>
+                <ul id="guest-note-takeaways" class="guest-bullets-list"></ul>
+              </div>
+              <div class="guest-note-block">
+                <h4>Clickable Timestamps</h4>
+                <div id="guest-note-timestamps" class="guest-timestamps-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL CTA — THE DOOR TO SMARTER LEARNING ==================== -->
+    <section id="final-cta" class="fj-doorway-section" aria-labelledby="final-cta-heading">
+      <div class="fj-door-track" id="fj-door-track">
+        <div class="fj-door-sticky">
+          <div class="container">
+            <div class="fj-door-grid">
+              <!-- LEFT COLUMN: EDITORIAL CTA COPY & ALWAYS-ACCESSIBLE ACTIONS -->
+              <div class="fj-door-copy">
+                <h2 id="final-cta-heading" class="fj-door-title">Your next chapter<br />starts here.</h2>
+                <p class="fj-subtitle">
+                  Create your free account to save, organize and revisit your study notes anytime.
+                </p>
+
+                <div class="fj-door-actions">
+                  <a href="auth.html#signup" class="fj-cta-primary" data-get-started-link>
+                    <span>Get Started</span>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                  </a>
+                  <span class="fj-cta-secondary">
+                    Already have an account?
+                    <a href="auth.html#login" class="fj-cta-login-link">Login</a>
+                  </span>
+                </div>
+              </div>
+
+              <!-- RIGHT COLUMN: 3D ARCHITECTURAL METALLIC DOORWAY + LAZY BOO -->
+              <div class="fj-door-stage" aria-hidden="true">
+                <div class="fj-door-floor"></div>
+                <span class="fj-speech fj-door-speech">Your study space is waiting!</span>
+                <span class="fj-sparkle fj-door-sp-1"></span>
+                <span class="fj-sparkle fj-door-sp-2"></span>
+
+                <div class="fj-door-assembly">
+                  <div class="fj-door-frame">
+                    <!-- Miniature Illustrative Study Workspace Inside the Open Doorway -->
+                    <div class="fj-door-interior">
+                      <div class="fj-door-light"></div>
+                      <div class="fj-mini-ws-bar">
+                        <span>Study Library</span>
+                        <span>3 Notes</span>
+                      </div>
+                      <div class="fj-mini-ws-card">
+                        <span class="fj-mini-ws-title">Algorithms · Lec 04</span>
+                        <span class="fj-mini-ws-sub">6 topics · 04:12 · PDF</span>
+                      </div>
+                      <div class="fj-mini-ws-card">
+                        <span class="fj-mini-ws-title">Organic Chemistry</span>
+                        <span class="fj-mini-ws-sub">5 topics · 11:30 · Saved</span>
+                      </div>
+                      <div class="fj-mini-ws-card">
+                        <span class="fj-mini-ws-title">Linear Algebra</span>
+                        <span class="fj-mini-ws-sub">4 topics · 08:45 · Saved</span>
+                      </div>
+                    </div>
+
+                    <!-- Hinged 3D Graphite Door Leaf -->
+                    <div class="fj-door-leaf">
+                      <div class="fj-door-panel-line">
+                        <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="24" height="24" />
+                      </div>
+                      <span class="fj-door-handle"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Single Lazy Boo Mascot Approaching & Welcoming -->
+                <div class="fj-door-boo">
+                  <div class="fj-door-boo-inner">
+                    <img src="assets/images/ghost-about.png" alt="" width="144" height="173" loading="lazy" decoding="async" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== EDITORIAL FOOTER ==================== -->
+  <footer id="site-footer" class="site-footer ef-footer">
+    <div class="container ef-top">
+      <h2 class="ef-headline">Stay Lazy. Learn Smart.</h2>
+
+      <div class="ef-cta-wrap">
+        <a href="#try-free" class="ef-cta-pill" data-footer-cta-link>
+          <span>Start Taking Notes</span>
+          <span class="ef-cta-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <nav class="ef-nav" aria-label="Legal and privacy links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="ai-disclaimer.html">AI Disclaimer</a>
+        <a href="cookies.html">Cookies &amp; Storage</a>
+      </nav>
+
+      <div class="ef-legal-band">
+        <p class="ef-disclaimer">
+          An individual, non-commercial educational project transforming YouTube lectures into structured study notes and PDFs.
+        </p>
+        <div class="ef-legal-row">
+          <p>&copy; <span id="current-year">2026</span> Lazy Notes. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ef-wordmark-stage">
+      <span class="ef-wordmark" aria-hidden="true">LAZY NOTES</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+  <script src="lazy-pdf/jspdf.umd.min.js"></script>
+  <script src="lazy-pdf/math-config.js"></script>
+  <script src="lazy-pdf/tex-svg.js"></script>
+  <script src="lazy-pdf/lazy-notes-pdf.js?v=2"></script>
+  <script src="js/shared/pdf-adapter.js?v=1"></script>
+  <script src="js/shared/theme.js?v=3"></script>
+  <script src="js/shared/toast.js?v=2"></script>
+  <script src="js/shared/landing-intro.js?v=1"></script>
+  <script src="js/shared/parallax.js"></script>
+  <script src="js/supabase-client.js?v=2"></script>
+  <script src="js/auth.js?v=4"></script>
+  <script src="js/shared/timestamp-utils.js"></script>
+  <script src="js/shared/notebook-formatter.js?v=2"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/pages/landing.js?v=36"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Supabase local files
+supabase/.env
+supabase/.env.local
+supabase/.temp/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies and logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Local diagnostic files
+scratch/
+
+# Local backups
+*.bak
+*.backup
+*.backup.js
+
+# Local deployment configuration
+.vercel/

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://codwatyyfesuzsixfjtk.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <title>Dashboard | Lazy Notes</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workspace.css?v=6" />
+  <link rel="stylesheet" href="css/glass.css?v=2" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=57" />
+  <link rel="stylesheet" href="css/dashboard-redesign.css?v=5" />
+</head>
+<body>
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <a class="skip-link" href="#workspace-main">Skip to main content</a>
+
+  <!-- Anti-FOUC Glassmorphism Skeleton Loader -->
+  <div id="auth-gate-loader" class="auth-gate-loader" role="status" aria-live="polite">
+    <span class="sr-only">Loading dashboard...</span>
+    <div class="skel-topbar" aria-hidden="true">
+      <div class="skel-topbar-left">
+        <div class="skel-bone skel-sz-34"></div>
+        <div class="skel-bone skel-h-18 skel-w-120"></div>
+      </div>
+      <div class="skel-topbar-right">
+        <div class="skel-bone skel-pill skel-h-36 skel-w-96"></div>
+        <div class="skel-bone skel-circle skel-sz-34"></div>
+      </div>
+    </div>
+    <div class="skel-body" aria-hidden="true">
+      <aside class="skel-sidebar">
+        <div class="skel-user-card">
+          <div class="skel-bone skel-circle skel-sz-42"></div>
+          <div class="skel-col">
+            <div class="skel-bone skel-h-14 skel-w-75"></div>
+            <div class="skel-bone skel-h-10 skel-w-60"></div>
+          </div>
+        </div>
+        <div class="skel-nav-list">
+          <div class="skel-bone skel-h-36 skel-w-100"></div>
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-75"></div>
+          <div class="skel-bone skel-h-36 skel-w-85"></div>
+          <div class="skel-bone skel-h-36 skel-w-60"></div>
+        </div>
+      </aside>
+      <div class="skel-main">
+        <div class="skel-header-stack">
+          <div class="skel-bone skel-h-28 skel-w-35"></div>
+          <div class="skel-bone skel-h-14 skel-w-45"></div>
+        </div>
+        <div class="skel-stats-grid">
+          <div class="skel-card"><div class="skel-bone skel-h-10 skel-w-60"></div><div class="skel-bone skel-h-28 skel-w-35"></div></div>
+          <div class="skel-card"><div class="skel-bone skel-h-10 skel-w-60"></div><div class="skel-bone skel-h-28 skel-w-35"></div></div>
+          <div class="skel-card"><div class="skel-bone skel-h-10 skel-w-60"></div><div class="skel-bone skel-h-28 skel-w-35"></div></div>
+          <div class="skel-card"><div class="skel-bone skel-h-10 skel-w-60"></div><div class="skel-bone skel-h-28 skel-w-35"></div></div>
+        </div>
+        <div class="skel-bone skel-h-52 skel-w-100"></div>
+        <div class="skel-card">
+          <div class="skel-bone skel-h-18 skel-w-25"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+          <div class="skel-bone skel-h-44 skel-w-100"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Workspace Shell -->
+  <div id="workspace-root" class="workspace-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Full-Width Top Navigation Bar -->
+    <header class="workspace-topbar">
+      <div class="topbar-left">
+        <button type="button" id="sidebar-open-btn" class="topbar-icon-btn sidebar-toggle-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="workspace-sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+        <a href="dashboard.html" class="topbar-brand" aria-label="Lazy Notes Dashboard">
+          <span class="topbar-brand-icon" aria-hidden="true">
+            <img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="26" height="26" />
+          </span>
+          <span>Lazy Notes</span>
+        </a>
+        <span id="workspace-page-title" class="sr-only">Dashboard</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="theme-toggle" class="topbar-icon-btn" aria-label="Toggle theme" title="Toggle light/dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+
+        <div class="account-menu">
+          <button type="button" id="account-menu-btn" class="topbar-avatar-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">
+            <span id="topbar-user-avatar" aria-hidden="true">LN</span>
+          </button>
+          <div id="account-dropdown" class="account-dropdown" role="menu" hidden>
+            <div class="account-dropdown-header">
+              <strong id="topbar-dropdown-name">User</strong>
+              <span id="topbar-dropdown-email"></span>
+            </div>
+            <a href="settings.html" class="account-dropdown-item" role="menuitem">Account Settings</a>
+            <button type="button" id="topbar-logout-btn" class="account-dropdown-item account-dropdown-danger" role="menuitem">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="workspace-body">
+      <aside id="workspace-sidebar" class="workspace-sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-mobile-head">
+          <span class="topbar-brand">Lazy Notes</span>
+          <button type="button" id="sidebar-close-btn" class="topbar-icon-btn" aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <nav id="workspace-sidebar-nav" class="sidebar-nav" aria-label="Main workspace sections"></nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-logout-btn" class="sidebar-link sidebar-logout-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace-main-col">
+        <main id="workspace-main" class="workspace-content dash-v2-main">
+          <!-- 1. Personalized Welcome Overview (Card-Free) + Lazy Boo -->
+          <section class="dash-v2-hero dash-v2-reveal dash-v2-reveal-1" aria-labelledby="dash-welcome-heading">
+            <div class="dash-v2-hero-copy">
+              <h1 id="dash-welcome-heading" class="dash-v2-title">Ready to lock in?</h1>
+              <p class="dash-v2-sub">Here's your study overview for today.</p>
+            </div>
+            <div id="dash-boo-stage" class="dash-v2-mascot-wrap" aria-hidden="true">
+              <svg class="dash-v2-sparkle dash-v2-sparkle-1" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"></path></svg>
+              <svg class="dash-v2-sparkle dash-v2-sparkle-2" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"></path></svg>
+              <img id="dash-boo-img" src="assets/images/ghost-about.png" alt="" class="dash-v2-mascot-img" width="136" height="136" />
+            </div>
+          </section>
+
+          <!-- Error State -->
+          <div id="dash-error" class="auth-alert auth-alert-error" role="alert" hidden>
+            <span id="dash-error-text">Unable to load dashboard statistics.</span>
+            <button type="button" id="dash-retry-btn" class="btn btn-xs btn-secondary" style="margin-left: 0.75rem;">Retry</button>
+          </div>
+
+          <!-- 2. Compact 5-Stat Horizontal Glass Statistics Panel -->
+          <section class="dash-v2-stats-panel dash-v2-stats-5 dash-v2-reveal dash-v2-reveal-2" aria-label="Account statistics">
+            <article class="dash-v2-stat-item">
+              <span class="dash-v2-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+              </span>
+              <div class="dash-v2-stat-meta">
+                <span class="dash-v2-stat-label">Total Notes</span>
+                <span id="dash-stat-total" class="dash-v2-stat-val">&mdash;</span>
+              </div>
+            </article>
+            <article class="dash-v2-stat-item">
+              <span class="dash-v2-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </span>
+              <div class="dash-v2-stat-meta">
+                <span class="dash-v2-stat-label">Favourites</span>
+                <span id="dash-stat-favs" class="dash-v2-stat-val">&mdash;</span>
+              </div>
+            </article>
+            <article class="dash-v2-stat-item">
+              <span class="dash-v2-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+              <div class="dash-v2-stat-meta">
+                <span class="dash-v2-stat-label">Generated Today</span>
+                <span id="dash-stat-generated-today" class="dash-v2-stat-val">&mdash;</span>
+              </div>
+            </article>
+            <article class="dash-v2-stat-item">
+              <span class="dash-v2-quota-ring-wrap" aria-hidden="true">
+                <svg class="dash-v2-quota-ring" viewBox="0 0 40 40">
+                  <circle class="dash-v2-quota-track" cx="20" cy="20" r="16"></circle>
+                  <circle id="dash-hourly-ring-fill" class="dash-v2-quota-fill" cx="20" cy="20" r="16"></circle>
+                </svg>
+              </span>
+              <div class="dash-v2-stat-meta">
+                <span class="dash-v2-stat-label dash-v2-stat-label-row">
+                  <span>Notes left this hour</span>
+                  <span class="ln-info-wrap">
+                    <button type="button" id="dash-hourly-info-btn" class="ln-info-btn" aria-label="Hourly note generation limit" aria-describedby="dash-hourly-tooltip">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                    <span id="dash-hourly-tooltip" class="ln-info-tooltip" role="tooltip">Checking hourly limit&hellip;</span>
+                  </span>
+                </span>
+                <span id="dash-stat-hourly-left" class="dash-v2-stat-val">&mdash;</span>
+              </div>
+            </article>
+            <article class="dash-v2-stat-item">
+              <span class="dash-v2-quota-ring-wrap" aria-hidden="true">
+                <svg class="dash-v2-quota-ring" viewBox="0 0 40 40">
+                  <circle class="dash-v2-quota-track" cx="20" cy="20" r="16"></circle>
+                  <circle id="dash-quota-ring-fill" class="dash-v2-quota-fill" cx="20" cy="20" r="16"></circle>
+                </svg>
+              </span>
+              <div class="dash-v2-stat-meta">
+                <span class="dash-v2-stat-label dash-v2-stat-label-row">
+                  <span>Notes left today</span>
+                  <span class="ln-info-wrap">
+                    <button type="button" id="dash-daily-info-btn" class="ln-info-btn" aria-label="Daily note generation limit" aria-describedby="dash-daily-tooltip">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                    <span id="dash-daily-tooltip" class="ln-info-tooltip" role="tooltip">Checking daily limit&hellip;</span>
+                  </span>
+                </span>
+                <span id="dash-stat-quota-left" class="dash-v2-stat-val">&mdash;</span>
+              </div>
+            </article>
+          </section>
+
+          <p id="dash-limit-info-note" class="ln-limit-info-note dash-v2-reveal dash-v2-reveal-2" aria-live="polite">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span id="dash-limit-info-text">Loading your hourly and daily generation limits&hellip;</span>
+          </p>
+
+          <!-- 3. Continue Studying (hidden when no saved notes exist) -->
+          <section id="dash-continue-section" class="dash-v2-reveal dash-v2-reveal-3" aria-labelledby="dash-continue-heading" hidden>
+            <div class="dash-v2-section-head">
+              <h2 id="dash-continue-heading" class="dash-v2-section-title">Continue Studying</h2>
+            </div>
+            <article class="dash-v2-continue-card">
+              <div class="dash-v2-continue-thumb">
+                <img id="dash-continue-img" src="assets/images/fallback-thumb.svg" alt="" loading="lazy" />
+              </div>
+              <div class="dash-v2-continue-info">
+                <span id="dash-continue-label" class="dash-v2-continue-label">Latest saved notebook</span>
+                <h3 id="dash-continue-title" class="dash-v2-continue-title">Notebook</h3>
+                <span id="dash-continue-meta" class="dash-v2-continue-meta"></span>
+              </div>
+              <a id="dash-continue-link" href="my-notes.html" class="btn btn-primary btn-sm dash-v2-continue-btn">
+                <span>Continue Studying</span>
+                <span class="dash-v2-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+  <script src="lazy-pdf/jspdf.umd.min.js"></script>
+  <script src="lazy-pdf/math-config.js"></script>
+  <script src="lazy-pdf/tex-svg.js"></script>
+  <script src="lazy-pdf/lazy-notes-pdf.js?v=2"></script>
+  <script src="js/shared/pdf-adapter.js?v=1"></script>
+  <script src="js/shared/theme.js"></script>
+  <script src="js/shared/toast.js?v=2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js?v=8"></script>
+  <script src="js/crypto-client.js"></script>
+  <script src="js/shared/router-guard.js"></script>
+  <script src="js/shared/workspace-shell.js?v=7"></script>
+  <script src="js/shared/command-palette.js?v=1"></script>
+  <script src="js/pages/dashboard-home.js?v=6"></script>
+</body>
+</html>

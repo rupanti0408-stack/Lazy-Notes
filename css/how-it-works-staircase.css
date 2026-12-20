@@ -1,0 +1,1061 @@
+/* ==========================================================================
+   Lazy Notes — How It Works: Progressive Staircase Construction
+   Scoped strictly to #how-it-works (.hiw-*) on index.html.
+   Two-column storytelling + pure architectural 3D staircase with Lazy Boo.
+   ========================================================================== */
+
+:root {
+  --hiw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hiw-ink: #f5f5f7;
+  --hiw-ink-muted: #a1a1aa;
+  --hiw-ink-dim: #71717a;
+  --hiw-silver: #d4d4dc;
+  --hiw-edge: rgba(255, 255, 255, 0.11);
+  --hiw-edge-active: rgba(235, 235, 244, 0.42);
+  --hiw-panel-bg: linear-gradient(180deg, rgba(24, 24, 29, 0.9) 0%, rgba(16, 16, 20, 0.94) 100%);
+  --hiw-demo-bg: rgba(10, 10, 13, 0.72);
+  --hiw-chip-bg: rgba(255, 255, 255, 0.06);
+
+  /* Architectural 3D staircase surfaces (Dark — Atomic Grey & Black) */
+  --hiw-block-top: linear-gradient(135deg, #34343c 0%, #24242b 58%, #1c1c22 100%);
+  --hiw-block-top-active: linear-gradient(135deg, #484852 0%, #2e2e36 55%, #23232a 100%);
+  --hiw-block-front: linear-gradient(180deg, #1d1d22 0%, #121216 100%);
+  --hiw-block-front-active: linear-gradient(180deg, #25252c 0%, #15151a 100%);
+  --hiw-block-side: linear-gradient(180deg, #121216 0%, #0b0b0e 100%);
+  --hiw-block-bevel: rgba(255, 255, 255, 0.24);
+  --hiw-block-bevel-active: rgba(244, 244, 250, 0.56);
+  --hiw-block-shadow: 0 22px 44px rgba(0, 0, 0, 0.52);
+  --hiw-engrave: rgba(255, 255, 255, 0.14);
+  --hiw-engrave-active: rgba(245, 245, 247, 0.78);
+  --hiw-boo-halo: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.15), transparent 68%);
+  --hiw-boo-shadow: rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="light"] {
+  --hiw-ink: #141417;
+  --hiw-ink-muted: #4b5563;
+  --hiw-ink-dim: #6b7280;
+  --hiw-silver: #3f3f46;
+  --hiw-edge: rgba(15, 23, 42, 0.11);
+  --hiw-edge-active: rgba(15, 23, 42, 0.28);
+  --hiw-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 246, 250, 0.96) 100%);
+  --hiw-demo-bg: rgba(241, 245, 249, 0.88);
+  --hiw-chip-bg: rgba(15, 23, 42, 0.055);
+
+  /* Architectural 3D staircase surfaces (Light — Pearl White & Brushed Silver) */
+  --hiw-block-top: linear-gradient(135deg, #ffffff 0%, #edf1f7 65%, #e2e8f0 100%);
+  --hiw-block-top-active: linear-gradient(135deg, #ffffff 0%, #f5f7fb 55%, #e6ecf5 100%);
+  --hiw-block-front: linear-gradient(180deg, #e9edf4 0%, #d9e0ea 100%);
+  --hiw-block-front-active: linear-gradient(180deg, #f1f4f9 0%, #dfe5ef 100%);
+  --hiw-block-side: linear-gradient(180deg, #cfd7e3 0%, #bec8d6 100%);
+  --hiw-block-bevel: rgba(255, 255, 255, 0.95);
+  --hiw-block-bevel-active: rgba(15, 23, 42, 0.34);
+  --hiw-block-shadow: 0 20px 38px rgba(15, 23, 42, 0.12);
+  --hiw-engrave: rgba(15, 23, 42, 0.18);
+  --hiw-engrave-active: rgba(15, 23, 42, 0.78);
+  --hiw-boo-halo: radial-gradient(circle at 50% 55%, rgba(15, 23, 42, 0.08), transparent 68%);
+  --hiw-boo-shadow: rgba(15, 23, 42, 0.26);
+}
+
+/* ==================== SECTION & STICKY SCROLL TRACK ==================== */
+.hiw-staircase-section {
+  position: relative;
+  padding: 0;
+  overflow-x: clip;
+}
+
+.hiw-scroll-track {
+  position: relative;
+  min-height: 265vh;
+}
+
+.hiw-sticky-stage {
+  position: sticky;
+  top: 76px;
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  padding: 20px 0 24px;
+}
+
+/* ==================== TWO-COLUMN COMPOSITION ==================== */
+.hiw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(26px, 4vw, 56px);
+}
+
+/* ==================== LEFT COLUMN: STORYTELLING ==================== */
+.hiw-story-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hiw-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hiw-ink-muted);
+  margin-bottom: 6px;
+}
+
+.hiw-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.hiw-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--hiw-ink);
+  margin: 0 0 8px;
+}
+
+.hiw-subtitle {
+  font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+  line-height: 1.5;
+  color: var(--hiw-ink-muted);
+  margin: 0;
+}
+
+/* Physical Stacking Card Deck — clean icon + heading + description cards */
+.hiw-cards-stack {
+  position: relative;
+  height: 174px;
+  margin-top: 12px;
+}
+
+.hiw-story-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+  min-height: 142px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--hiw-panel-bg);
+  border: 1px solid var(--hiw-edge);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  opacity: 0;
+  transform: translate3d(0, 40px, 0) scale(0.96);
+  transform-origin: top center;
+  pointer-events: none;
+  transition:
+    opacity 380ms var(--hiw-ease),
+    transform 460ms var(--hiw-ease),
+    border-color 280ms ease,
+    box-shadow 300ms var(--hiw-ease);
+  will-change: transform, opacity;
+}
+
+.hiw-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge-active);
+  color: var(--hiw-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hiw-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hiw-story-card[data-hiw-card="1"] { z-index: 1; }
+.hiw-story-card[data-hiw-card="2"] { z-index: 2; }
+.hiw-story-card[data-hiw-card="3"] { z-index: 3; }
+
+[data-theme="light"] .hiw-story-card {
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
+}
+
+/* Front active card in the stack */
+.hiw-story-card.is-revealed.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  border-color: var(--hiw-edge-active);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(235, 235, 244, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="light"] .hiw-story-card.is-revealed.is-active {
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+}
+
+/* Stacked 1 layer behind the active card */
+.hiw-story-card.is-revealed.is-back-1 {
+  opacity: 0.72;
+  transform: translate3d(0, -14px, 0) scale(0.955);
+  border-color: var(--hiw-edge);
+  pointer-events: none;
+}
+
+/* Stacked 2 layers behind the active card */
+.hiw-story-card.is-revealed.is-back-2 {
+  opacity: 0.44;
+  transform: translate3d(0, -26px, 0) scale(0.91);
+  border-color: var(--hiw-edge);
+  pointer-events: none;
+}
+
+.hiw-panel-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hiw-panel-num {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hiw-silver);
+}
+
+.hiw-panel-tag {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--hiw-ink);
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge-active);
+}
+
+.hiw-panel-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 1.16rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--hiw-ink);
+  margin: 2px 0 3px;
+}
+
+.hiw-panel-desc {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--hiw-ink-muted);
+  margin: 0;
+}
+
+/* Compact Product Micro-Demos inside Left Storytelling Cards */
+.hiw-demo {
+  border-radius: 11px;
+  padding: 9px 11px;
+  background: var(--hiw-demo-bg);
+  border: 1px solid var(--hiw-edge);
+}
+
+/* Stage 01 — Paste Demo */
+.hiw-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge-active);
+}
+
+.hiw-yt-dot {
+  width: 20px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--hiw-ink);
+  color: var(--hiw-demo-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hiw-url-track {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.74rem;
+  color: var(--hiw-ink);
+}
+
+.hiw-url-text {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  max-width: calc(var(--hiw-d1, 0) * 100%);
+}
+
+.hiw-url-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--hiw-ink);
+  color: #0d0d0f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 220ms var(--hiw-ease), transform 220ms var(--hiw-ease);
+}
+
+[data-theme="light"] .hiw-url-check {
+  color: #ffffff;
+}
+
+.hiw-staircase-section.is-d1-ready .hiw-url-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stage 02 — Transcript -> Structured Notes Preview */
+.hiw-gen-demo {
+  position: relative;
+  min-height: 66px;
+}
+
+.hiw-fragments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  opacity: calc(1 - var(--hiw-d2, 0));
+  transform: translateY(calc(var(--hiw-d2, 0) * -6px));
+}
+
+.hiw-frag {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.67rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge);
+  color: var(--hiw-ink-muted);
+}
+
+.hiw-structured {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  opacity: var(--hiw-d2, 0);
+  transform: translateY(calc((1 - var(--hiw-d2, 0)) * 8px));
+}
+
+.hiw-struct-head {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--hiw-ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hiw-struct-head::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hiw-silver);
+}
+
+.hiw-struct-bullet {
+  font-size: 0.74rem;
+  color: var(--hiw-ink-muted);
+  padding-left: 13px;
+  position: relative;
+}
+
+.hiw-struct-bullet::before {
+  content: "–";
+  position: absolute;
+  left: 2px;
+  color: var(--hiw-ink-dim);
+}
+
+/* Stage 03 — Miniature Study Notebook Preview */
+.hiw-mini-note {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hiw-mini-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hiw-mini-note-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--hiw-ink);
+  opacity: var(--hiw-d3a, 0);
+  transform: translateY(calc((1 - var(--hiw-d3a, 0)) * 5px));
+}
+
+.hiw-mini-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--hiw-ink);
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge-active);
+  opacity: var(--hiw-d3c, 0);
+  transform: scale(calc(0.86 + var(--hiw-d3c, 0) * 0.14));
+}
+
+.hiw-mini-timestamps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: var(--hiw-d3b, 0);
+  transform: translateY(calc((1 - var(--hiw-d3b, 0)) * 5px));
+}
+
+.hiw-mini-ts {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.66rem;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--hiw-chip-bg);
+  border: 1px solid var(--hiw-edge);
+  color: var(--hiw-silver);
+}
+
+.hiw-mini-takeaway {
+  font-size: 0.74rem;
+  color: var(--hiw-ink-muted);
+  border-left: 2px solid var(--hiw-silver);
+  padding-left: 8px;
+  opacity: var(--hiw-d3c, 0);
+  transform: translateY(calc((1 - var(--hiw-d3c, 0)) * 5px));
+}
+
+/* Three-Stage Progress Indicator */
+.hiw-step-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hiw-step-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--hiw-demo-bg);
+  border: 1px solid var(--hiw-edge);
+}
+
+.hiw-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hiw-ink-muted);
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.hiw-pill-btn span {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+.hiw-pill-btn:hover {
+  color: var(--hiw-ink);
+}
+
+.hiw-pill-btn:focus-visible {
+  outline: 2px solid var(--hiw-silver);
+  outline-offset: 2px;
+}
+
+.hiw-pill-btn.is-active {
+  background: var(--hiw-chip-bg);
+  border-color: var(--hiw-edge-active);
+  color: var(--hiw-ink);
+}
+
+.hiw-pill-btn.is-done {
+  color: var(--hiw-ink);
+}
+
+.hiw-progress-rail {
+  width: 100%;
+  max-width: 310px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--hiw-edge);
+  overflow: hidden;
+}
+
+.hiw-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--hiw-progress, 0));
+  background: linear-gradient(90deg, var(--hiw-ink-dim), var(--hiw-ink));
+  will-change: transform;
+}
+
+/* ==================== RIGHT COLUMN: ARCHITECTURAL STAIRCASE STAGE ==================== */
+.hiw-visual-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Reserved height fits 100% cleanly inside the sticky viewport alongside the card stack */
+.hiw-stage {
+  position: relative;
+  height: 392px;
+  padding: 90px 10px 24px 108px;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Shared architectural foundation line visible from 0% */
+.hiw-foundation {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hiw-edge-active) 12%, var(--hiw-edge-active) 90%, transparent);
+  pointer-events: none;
+}
+
+.hiw-foundation::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 2px;
+  height: 18px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 72%);
+}
+
+[data-theme="light"] .hiw-foundation::after {
+  background: radial-gradient(ellipse at 50% 0%, rgba(15, 23, 42, 0.08), transparent 72%);
+}
+
+/* Starting foundation pad beside Step 01 */
+.hiw-base-anchor {
+  position: absolute;
+  left: 34px;
+  bottom: 28px;
+  width: 56px;
+  height: 10px;
+  pointer-events: none;
+}
+
+/* Single Continuous Lazy Boo Actor */
+.hiw-boo-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 104px;
+  height: 108px;
+  z-index: 30;
+  pointer-events: none;
+  transform: translate3d(var(--boo-x, 0px), var(--boo-y, 0px), 0);
+  will-change: transform;
+}
+
+.hiw-boo-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: var(--hiw-boo-halo);
+  opacity: 0.72;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.hiw-boo-squash {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 92%;
+  transform: scaleX(var(--boo-sx, 1)) scaleY(var(--boo-sy, 1)) rotate(var(--boo-rot, 0deg));
+  will-change: transform;
+}
+
+.hiw-boo-float {
+  width: 100%;
+  height: 100%;
+  animation: hiwBooIdle 4.4s ease-in-out infinite;
+}
+
+.hiw-staircase-section.is-offscreen .hiw-boo-float,
+.hiw-staircase-section.is-hopping .hiw-boo-float {
+  animation-play-state: paused;
+}
+
+.hiw-boo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.36));
+  user-select: none;
+}
+
+[data-theme="light"] .hiw-boo-img {
+  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.2));
+}
+
+.hiw-boo-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 68px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--hiw-boo-shadow);
+  filter: blur(6px);
+  transform: translateX(-50%) scale(var(--boo-shadow-scale, 1));
+  opacity: var(--boo-shadow-opacity, 0.65);
+  will-change: transform, opacity;
+}
+
+/* Minimal metallic silver sparkles around Lazy Boo */
+.hiw-sparkle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 280ms var(--hiw-ease), transform 280ms var(--hiw-ease);
+  pointer-events: none;
+}
+
+.hiw-sparkle::before,
+.hiw-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--hiw-silver);
+  border-radius: 2px;
+}
+
+.hiw-sparkle::before { width: 2px; height: 100%; }
+.hiw-sparkle::after { width: 100%; height: 2px; }
+
+.hiw-sparkle--1 { top: -8px; right: 2px; }
+.hiw-sparkle--2 { top: 18px; left: -12px; width: 8px; height: 8px; }
+.hiw-sparkle--3 { top: -14px; left: 22px; width: 9px; height: 9px; }
+
+.hiw-staircase-section[data-active-step="2"] .hiw-sparkle--1,
+.hiw-staircase-section[data-active-step="2"] .hiw-sparkle--2 {
+  opacity: 0.76;
+  transform: scale(0.95);
+  animation: hiwSparklePulse 2.3s ease-in-out infinite;
+}
+
+.hiw-staircase-section.is-finale .hiw-sparkle {
+  opacity: 0.96;
+  transform: scale(1.08);
+  animation: hiwSparklePulse 1.8s ease-in-out infinite;
+}
+
+.hiw-staircase-section.is-finale .hiw-boo-halo {
+  opacity: 1;
+  transform: scale(1.14);
+}
+
+.hiw-staircase-section.is-offscreen .hiw-sparkle {
+  animation-play-state: paused;
+}
+
+@keyframes hiwBooIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes hiwSparklePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.82) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+
+/* ==================== PROGRESSIVELY CONSTRUCTED 3D STAIRCASE ==================== */
+.hiw-staircase {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0;
+  position: relative;
+}
+
+.hiw-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Progressive masked emergence driven strictly by scroll (--step-rev: 0..1) */
+  opacity: clamp(0, calc(var(--step-rev, 0) * 1.45), 1);
+  transform: translate3d(0, calc((1 - var(--step-rev, 0)) * 38px), 0);
+  clip-path: inset(0 0 calc((1 - var(--step-rev, 0)) * 100%) 0 round 12px 12px 0 0);
+  will-change: transform, opacity, clip-path;
+}
+
+.hiw-block--1 { --step-rev: var(--hiw-rev1, 0); }
+.hiw-block--2 { --step-rev: var(--hiw-rev2, 0); }
+.hiw-block--3 { --step-rev: var(--hiw-rev3, 0); }
+
+/* Horizontal Top Landing Surface (3D isometric-feel bevel) */
+.hiw-block-top {
+  position: relative;
+  height: 24px;
+  background: var(--hiw-block-top);
+  border-top: 1.5px solid var(--hiw-block-bevel);
+  border-left: 1px solid var(--hiw-edge);
+  border-right: 1px solid var(--hiw-edge);
+  border-radius: 10px 10px 0 0;
+  transform: perspective(420px) rotateX(22deg);
+  transform-origin: bottom center;
+  transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.hiw-block--1 .hiw-block-top { border-radius: 10px 0 0 0; border-right-color: transparent; }
+.hiw-block--2 .hiw-block-top { border-radius: 10px 0 0 0; border-right-color: transparent; }
+.hiw-block--3 .hiw-block-top { border-radius: 10px 10px 0 0; }
+
+.hiw-block.is-active .hiw-block-top {
+  background: var(--hiw-block-top-active);
+  border-top-color: var(--hiw-block-bevel-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -4px 18px rgba(255, 255, 255, 0.08);
+}
+
+/* Solid Vertical Architectural Riser Face */
+.hiw-block-front {
+  position: relative;
+  height: var(--block-h, 88px);
+  background: var(--hiw-block-front);
+  border: 1px solid var(--hiw-edge);
+  border-top: 1px solid var(--hiw-block-bevel);
+  border-bottom: none;
+  box-shadow: var(--hiw-block-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  overflow: hidden;
+  transition: background 280ms ease, border-color 280ms ease;
+}
+
+.hiw-block--1 .hiw-block-front {
+  --block-h: 84px;
+  border-right-color: transparent;
+}
+
+.hiw-block--2 .hiw-block-front {
+  --block-h: 164px;
+  border-right-color: transparent;
+}
+
+.hiw-block--3 .hiw-block-front {
+  --block-h: 244px;
+}
+
+.hiw-block.is-active .hiw-block-front {
+  background: var(--hiw-block-front-active);
+  border-top-color: var(--hiw-block-bevel-active);
+}
+
+/* Subtle vertical architectural brushed ribs */
+.hiw-block-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 20px,
+    rgba(255, 255, 255, 0.024) 20px,
+    rgba(255, 255, 255, 0.024) 21px
+  );
+  pointer-events: none;
+}
+
+[data-theme="light"] .hiw-block-front::before {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 20px,
+    rgba(15, 23, 42, 0.032) 20px,
+    rgba(15, 23, 42, 0.032) 21px
+  );
+}
+
+/* Subtle metallic edge illumination strip along top of active riser */
+.hiw-block-front::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hiw-block-bevel-active), transparent);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.hiw-block.is-active .hiw-block-front::after {
+  opacity: 1;
+}
+
+/* Minimal Engraved Step Numeral & Label */
+.hiw-engrave-num {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--hiw-engrave);
+  transition: color 260ms ease;
+}
+
+.hiw-block.is-active .hiw-engrave-num {
+  color: var(--hiw-engrave-active);
+}
+
+.hiw-engrave-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hiw-ink-dim);
+}
+
+.hiw-block.is-active .hiw-engrave-label {
+  color: var(--hiw-silver);
+}
+
+/* Floating Miniature Completed Notebook Accent above Step 03 at Finale */
+.hiw-summit-tag {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 360ms var(--hiw-ease), transform 360ms var(--hiw-ease);
+}
+
+.hiw-staircase-section.is-finale .hiw-summit-tag {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hiw-finale-line {
+  width: 32px;
+  height: 1px;
+  background: var(--hiw-edge-active);
+}
+
+.hiw-finale-text {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--hiw-ink);
+}
+
+/* ==================== TABLET & MOBILE (< 960px): STACKED + COMPACT STAIRCASE ==================== */
+@media (max-width: 959px) {
+  .hiw-scroll-track {
+    min-height: 230vh;
+  }
+
+  .hiw-sticky-stage {
+    top: 66px;
+    min-height: calc(100vh - 66px);
+    padding: 24px 0 32px;
+  }
+
+  .hiw-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .hiw-story-col {
+    gap: 14px;
+  }
+
+  .hiw-cards-stack {
+    height: 158px;
+    margin-top: 8px;
+  }
+
+  .hiw-story-card {
+    top: 22px;
+    min-height: 130px;
+    padding: 16px 18px;
+    gap: 12px;
+  }
+
+  .hiw-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .hiw-panel-title {
+    font-size: 1.08rem;
+  }
+
+  .hiw-panel-desc {
+    font-size: 0.83rem;
+  }
+
+  .hiw-stage {
+    height: 280px;
+    padding: 72px 6px 22px 76px;
+  }
+
+  .hiw-base-anchor {
+    left: 16px;
+    bottom: 24px;
+    width: 44px;
+  }
+
+  .hiw-boo-actor {
+    width: 74px;
+    height: 78px;
+  }
+
+  .hiw-boo-shadow {
+    width: 48px;
+    height: 9px;
+  }
+
+  .hiw-block--1 .hiw-block-front { --block-h: 62px; }
+  .hiw-block--2 .hiw-block-front { --block-h: 122px; }
+  .hiw-block--3 .hiw-block-front { --block-h: 182px; }
+
+  .hiw-block-front {
+    padding: 10px 10px 8px;
+  }
+
+  .hiw-engrave-num {
+    font-size: 1.15rem;
+  }
+
+  .hiw-engrave-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* ==================== REDUCED MOTION: STATIC FULLY REVEALED STAIRCASE + ALL 3 STEPS ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .hiw-scroll-track {
+    min-height: auto !important;
+  }
+
+  .hiw-sticky-stage {
+    position: relative !important;
+    top: 0 !important;
+    min-height: auto !important;
+    padding: 64px 0 72px !important;
+  }
+
+  .hiw-boo-float,
+  .hiw-sparkle {
+    animation: none !important;
+  }
+
+  .hiw-cards-stack {
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hiw-story-card {
+    position: relative !important;
+    top: auto !important;
+    min-height: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .hiw-block {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .hiw-url-text { max-width: 100% !important; }
+  .hiw-url-check { opacity: 1 !important; transform: scale(1) !important; }
+  .hiw-fragments { opacity: 0 !important; }
+  .hiw-structured,
+  .hiw-mini-note-title,
+  .hiw-mini-timestamps,
+  .hiw-mini-takeaway,
+  .hiw-mini-pdf,
+  .hiw-summit-tag {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

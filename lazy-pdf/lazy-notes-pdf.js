@@ -1,0 +1,1398 @@
+
+(() => {
+  "use strict";
+
+  const NB_COLORS = {
+    inkDark: [20, 22, 26],
+    inkBody: [45, 52, 64],
+    inkMuted: [100, 116, 139],
+    ruledLine: [241, 244, 247],
+    marginRule: [203, 213, 225],
+    formulaBg: [255, 248, 214],
+    formulaBorder: [202, 138, 4],
+    formulaBadgeBg: [24, 24, 27],
+    importantBg: [241, 245, 249],
+    importantBorder: [51, 65, 85],
+    white: [255, 255, 255],
+  };
+
+  const segments =
+    typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+  function* characters(s) {
+    if (!segments) {
+      yield* s;
+      return;
+    }
+    for (const part of segments.segment(s)) yield part.segment;
+  }
+  function cleanName(raw) {
+    const base = String(raw ?? "")
+      .normalize("NFC")
+      .replace(/[\x00-\x1f\x7f\\/:*?"<>|\u202a-\u202e\u2066-\u2069]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/(?:\.pdf|[\s_–—-]+lazy\s*notes)+$/i, "")
+      .replace(/^[. ]+|[. ]+$/g, "");
+    let out = "";
+    const enc = new TextEncoder();
+    for (const c of characters(base)) {
+      if (out.length + c.length > 72 || enc.encode(out + c).length > 220) break;
+      out += c;
+    }
+    return out.trim() || "Study Notes";
+  }
+  function buildStampedFilename(raw) {
+    return cleanName(raw) + " - Lazy Notes.pdf";
+  }
+
+  const trigCommand =
+    /\\(?:sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh)\b/g;
+
+  const UNICODE_TO_TEX = {
+    "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "δ": "\\delta ",
+    "ε": "\\varepsilon ", "ζ": "\\zeta ", "η": "\\eta ", "θ": "\\theta ",
+    "κ": "\\kappa ", "λ": "\\lambda ", "μ": "\\mu ", "ν": "\\nu ",
+    "ξ": "\\xi ", "π": "\\pi ", "ρ": "\\rho ", "σ": "\\sigma ",
+    "τ": "\\tau ", "φ": "\\phi ", "χ": "\\chi ", "ψ": "\\psi ",
+    "ω": "\\omega ", "Γ": "\\Gamma ", "Δ": "\\Delta ", "Θ": "\\Theta ",
+    "Λ": "\\Lambda ", "Ξ": "\\Xi ", "Π": "\\Pi ", "Σ": "\\Sigma ",
+    "Φ": "\\Phi ", "Ψ": "\\Psi ", "Ω": "\\Omega ",
+    "×": "\\times ", "÷": "\\div ", "·": "\\cdot ", "−": "-",
+    "±": "\\pm ", "∓": "\\mp ", "≤": "\\leq ", "≥": "\\geq ",
+    "≠": "\\neq ", "≈": "\\approx ", "≡": "\\equiv ", "∝": "\\propto ",
+    "∞": "\\infty ", "∂": "\\partial ", "∇": "\\nabla ",
+    "∫": "\\int ", "∬": "\\iint ", "∮": "\\oint ",
+    "∑": "\\sum ", "∏": "\\prod ", "→": "\\rightarrow ",
+    "⇒": "\\Rightarrow ", "⇔": "\\Leftrightarrow ",
+    "°": "^{\\circ}", "²": "^{2}", "³": "^{3}",
+  };
+
+  function normalizeAngles(expr) {
+    // Normalize math Unicode symbols only during math rendering; preserve prose elsewhere.
+    let out = String(expr ?? "");
+    for (const [sym, tex] of Object.entries(UNICODE_TO_TEX)) {
+      if (out.includes(sym)) out = out.split(sym).join(tex);
+    }
+    return out;
+  }
+
+  function normalizeForRichPdf(raw) {
+    return (
+      String(raw ?? "")
+        .replace(/\x0crac(?=\s*\{)/g, "\\frac")
+        .replace(/\x09an(?=\s*[(^{])/g, "\\tan")
+        // Unescape double-escaped LaTeX command names (leave \\ row breaks inside matrices untouched)
+        // Use (?![a-zA-Z]) instead of \b so \int_{0}, \sum_{i=1}, \log_{2} all match!
+        .replace(
+          /\\\\(?=(?:sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp|lim|max|min|theta|pi|alpha|beta|gamma|delta|omega|Omega|sigma|lambda|mu|rho|tau|phi|infty|pm|mp|times|div|cdot|leq|geq|neq|approx|partial|nabla|int|iint|oint|sum|prod|sqrt|frac|dfrac|tfrac|left|right|operatorname|mathrm|mathbf|mathit|text|begin|end)(?![a-zA-Z]))/g,
+          "\\",
+        )
+        .replace(/\\\\([,;:! ])/g, "\\$1")
+        .replace(/\x09(imes|heta|au|frac|ext)\b/g, "\\t$1")
+        .replace(/\x08eta\b/g, "\\beta")
+        // Use cosec in notes, including plain function notation and LaTeX aliases.
+        .replace(
+          /\\(?:operatorname|mathrm)\s*\{\s*(?:csc|cosec)\s*\}|\\(?:csc|cosec)\b|\b(?:csc|cosec)\b(?=\s*[(θ^\\])/g,
+          "\\cosec",
+        )
+        .replace(/\r\n?/g, "\n")
+        .replace(/\t/g, "    ")
+        .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "")
+    );
+  }
+
+  // Balanced-brace recursive fallback so nested LaTeX never prints raw \frac{...}{...}
+  function formatMathFallbackRecursive(expr, symbols) {
+    let out = "";
+    let i = 0;
+    while (i < expr.length) {
+      const rest = expr.slice(i);
+
+      // \frac{num}{den} / \dfrac / \tfrac
+      const fracCmd = rest.match(/^\\(?:d|t)?frac\s*(?=\{)/);
+      if (fracCmd) {
+        const num = readBalancedBraces(expr, i + fracCmd[0].length);
+        if (num) {
+          let p = num.endIdx;
+          while (p < expr.length && /\s/.test(expr[p])) p++;
+          const den = readBalancedBraces(expr, p);
+          if (den) {
+            const nTxt = formatMathFallbackRecursive(num.content.trim(), symbols);
+            const dTxt = formatMathFallbackRecursive(den.content.trim(), symbols);
+            out += `(${nTxt}) ÷ (${dTxt})`;
+            i = den.endIdx;
+            continue;
+          }
+        }
+      }
+
+      // \sqrt[n]{body} or \sqrt{body}
+      const sqrtOpt = rest.match(/^\\sqrt\s*\[([^\]]+)\]\s*(?=\{)/);
+      if (sqrtOpt) {
+        const body = readBalancedBraces(expr, i + sqrtOpt[0].length);
+        if (body) {
+          out += `${sqrtOpt[1]}√(${formatMathFallbackRecursive(body.content.trim(), symbols)})`;
+          i = body.endIdx;
+          continue;
+        }
+      }
+      const sqrtCmd = rest.match(/^\\sqrt\s*(?=\{)/);
+      if (sqrtCmd) {
+        const body = readBalancedBraces(expr, i + sqrtCmd[0].length);
+        if (body) {
+          out += `√(${formatMathFallbackRecursive(body.content.trim(), symbols)})`;
+          i = body.endIdx;
+          continue;
+        }
+      }
+
+      // \operatorname{...}, \mathrm{...}, \text{...}, \mathbf{...}
+      const wrapCmd = rest.match(/^\\(?:operatorname|mathrm|text|mathbf|mathit)\s*(?=\{)/);
+      if (wrapCmd) {
+        const body = readBalancedBraces(expr, i + wrapCmd[0].length);
+        if (body) {
+          out += formatMathFallbackRecursive(body.content, symbols);
+          i = body.endIdx;
+          continue;
+        }
+      }
+
+      // Strip \left and \right sizing directives while preserving delimiters
+      const lrCmd = rest.match(/^\\(?:left|right)(?=[()[\]{}|.])/);
+      if (lrCmd) {
+        i += lrCmd[0].length;
+        if (expr[i] === ".") i++;
+        continue;
+      }
+
+      // Strip thin/medium LaTeX spaces
+      const spCmd = rest.match(/^\\[,;:! ]/);
+      if (spCmd) {
+        out += " ";
+        i += 2;
+        continue;
+      }
+
+      // Unwrap grouped subscripts/superscripts while keeping ^ and _ and clear grouping
+      if ((expr[i] === "^" || expr[i] === "_") && expr[i + 1] === "{") {
+        const body = readBalancedBraces(expr, i + 1);
+        if (body) {
+          const inner = formatMathFallbackRecursive(body.content.trim(), symbols);
+          const needsParens = expr[i] === "^" && /[+\-−*/ ]/.test(inner) && inner.length > 1;
+          out += expr[i] + (needsParens ? `(${inner})` : inner);
+          i = body.endIdx;
+          continue;
+        }
+      }
+
+      // Named LaTeX command (use (?![a-zA-Z]) so \int_{0} matches even before underscore!)
+      const cmdMatch = rest.match(/^\\([a-zA-Z]+)/);
+      if (cmdMatch) {
+        const key = cmdMatch[1];
+        if (key === "cosec" || key === "csc") out += "cosec";
+        else if (trigCommand.test("\\" + key)) out += key;
+        else if (Object.hasOwn(symbols, key)) out += symbols[key];
+        else out += cmdMatch[0];
+        trigCommand.lastIndex = 0;
+        i += cmdMatch[0].length;
+        continue;
+      }
+
+      out += expr[i];
+      i++;
+    }
+    return out;
+  }
+
+  // Keep grouping and unfamiliar commands intact in the plain text fallback.
+  function formatMathForPdf(raw) {
+    const symbols = {
+      times: "×", div: "÷", partial: "∂", nabla: "∇",
+      int: "∫", iint: "∬", oint: "∮", sum: "∑", prod: "∏",
+      pi: "π", alpha: "α", theta: "θ", beta: "β", gamma: "γ",
+      delta: "δ", Delta: "Δ", epsilon: "ε", varepsilon: "ε",
+      zeta: "ζ", eta: "η", kappa: "κ", lambda: "λ", mu: "μ",
+      nu: "ν", xi: "ξ", rho: "ρ", sigma: "σ", Sigma: "Σ",
+      tau: "τ", phi: "φ", Phi: "Φ", chi: "χ", psi: "ψ", Psi: "Ψ",
+      omega: "ω", Omega: "Ω", infty: "∞",
+      leq: "≤", geq: "≥", le: "≤", ge: "≥",
+      pm: "±", mp: "∓", neq: "≠", ne: "≠", approx: "≈",
+      equiv: "≡", propto: "∝", rightarrow: "→", to: "→",
+      Rightarrow: "⇒", Leftrightarrow: "⇔", cdot: "·",
+      circ: "°", log: "log", ln: "ln", exp: "exp", lim: "lim",
+      sin: "sin", cos: "cos", tan: "tan", cot: "cot", sec: "sec",
+      cosec: "cosec", arcsin: "arcsin", arccos: "arccos", arctan: "arctan",
+      sinh: "sinh", cosh: "cosh", tanh: "tanh",
+    };
+    return formatMathFallbackRecursive(normalizeForRichPdf(raw), symbols);
+  }
+  function readBalancedBraces(str, openIdx) {
+    if (str[openIdx] !== "{") return null;
+    let depth = 0;
+    for (let i = openIdx; i < str.length; i++) {
+      if (str[i] === "{") depth += 1;
+      else if (str[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          return { content: str.slice(openIdx + 1, i), endIdx: i + 1 };
+        }
+      }
+    }
+    return null;
+  }
+  function tokenizeRichMath(rawText) {
+    const expr = normalizeForRichPdf(rawText);
+    const tokens = [];
+
+    let i = 0;
+    let plainBuf = "";
+    const flushPlain = () => {
+      if (plainBuf) {
+        tokens.push({ type: "text", value: plainBuf });
+        plainBuf = "";
+      }
+    };
+
+    while (i < expr.length) {
+      const rest = expr.slice(i);
+
+      // 1. \frac{num}{den} / \dfrac / \tfrac (supports nested braces!)
+      const fracCmd = rest.match(/^\\(?:d|t)?frac\s*(?=\{)/);
+      if (fracCmd) {
+        const firstOpen = i + fracCmd[0].length;
+        const numGroup = readBalancedBraces(expr, firstOpen);
+        if (numGroup) {
+          let nextPos = numGroup.endIdx;
+          while (nextPos < expr.length && /\s/.test(expr[nextPos]))
+            nextPos += 1;
+          const denGroup = readBalancedBraces(expr, nextPos);
+          if (denGroup) {
+            flushPlain();
+            tokens.push({
+              type: "frac",
+              num: numGroup.content.trim(),
+              den: denGroup.content.trim(),
+            });
+            i = denGroup.endIdx;
+            continue;
+          }
+        }
+      }
+
+      // 2. \sqrt{body} (supports nested braces!)
+      const sqrtCmd = rest.match(/^\\sqrt\s*(?=\{)/);
+      if (sqrtCmd) {
+        const openPos = i + sqrtCmd[0].length;
+        const bodyGroup = readBalancedBraces(expr, openPos);
+        if (bodyGroup) {
+          flushPlain();
+          tokens.push({ type: "sqrt", body: bodyGroup.content.trim() });
+          i = bodyGroup.endIdx;
+          continue;
+        }
+      }
+
+      // 3. Superscript ^{...} or ^token
+      if (expr[i] === "^") {
+        if (expr[i + 1] === "{") {
+          const g = readBalancedBraces(expr, i + 1);
+          if (g) {
+            flushPlain();
+            tokens.push({ type: "sup", value: g.content.trim() });
+            i = g.endIdx;
+            continue;
+          }
+        }
+        const mSup = rest.match(/^\^([+-]?\d+|[A-Za-z])/);
+        if (mSup) {
+          flushPlain();
+          tokens.push({ type: "sup", value: mSup[1] });
+          i += mSup[0].length;
+          continue;
+        }
+      }
+
+      // 4. Subscript _{...} or _token
+      if (expr[i] === "_") {
+        if (expr[i + 1] === "{") {
+          const g = readBalancedBraces(expr, i + 1);
+          if (g) {
+            flushPlain();
+            tokens.push({ type: "sub", value: g.content.trim() });
+            i = g.endIdx;
+            continue;
+          }
+        }
+        const mSub = rest.match(/^_(\d+|[A-Za-z](?![A-Za-z_]))/);
+        if (mSub) {
+          flushPlain();
+          tokens.push({ type: "sub", value: mSub[1] });
+          i += mSub[0].length;
+          continue;
+        }
+      }
+
+      plainBuf += expr[i];
+      i += 1;
+    }
+    flushPlain();
+
+    // Split plain text tokens into word/space atoms while gluing base + sup/sub + trailing punctuation
+    // so "Mass_i:" never wraps into "Mass_i" on one line and ": ..." on the next!
+    const atoms = [];
+    tokens.forEach((tok) => {
+      if (tok.type === "text") {
+        const parts = tok.value.match(/\S+|\s+/g) || [];
+        parts.forEach((p) => {
+          const isLeadingPunct = /^[:,;.)\]]+$/.test(p);
+          if (isLeadingPunct && atoms.length > 0) {
+            const prev = atoms[atoms.length - 1];
+            const isPrevSpace =
+              prev.type === "text" && /^\s+$/.test(prev.value);
+            if (!isPrevSpace) {
+              if (prev.type === "cluster")
+                prev.items.push({ type: "text", value: p });
+              else
+                atoms[atoms.length - 1] = {
+                  type: "cluster",
+                  items: [prev, { type: "text", value: p }],
+                };
+              return;
+            }
+          }
+          atoms.push({ type: "text", value: p });
+        });
+      } else if (tok.type === "sup" || tok.type === "sub") {
+        if (atoms.length > 0) {
+          const prev = atoms[atoms.length - 1];
+          const isPrevSpace = prev.type === "text" && /^\s+$/.test(prev.value);
+          if (!isPrevSpace) {
+            if (prev.type === "cluster") prev.items.push(tok);
+            else
+              atoms[atoms.length - 1] = { type: "cluster", items: [prev, tok] };
+            return;
+          }
+        }
+        atoms.push(tok);
+      } else {
+        atoms.push(tok);
+      }
+    });
+
+    return atoms;
+  }
+
+  function looksLikeFormula(text) {
+    const trimmed = String(text || "").trim();
+    if (!trimmed || trimmed.length > 220) return false;
+    if (/^(?:formula|equation|identity|rule|law)\s*:/i.test(trimmed))
+      return true;
+    if (/\\(?:frac|dfrac|tfrac|sqrt|sum|int)\b/.test(trimmed)) return true;
+    const eqMatch = trimmed.match(
+      /^([^=<>≈]{1,42})\s*(=|≈|≤|≥|∝)\s*(.{1,120})$/,
+    );
+    if (eqMatch) {
+      const lhsWords = eqMatch[1].trim().split(/\s+/).length;
+      const hasMath = /[0-9+\-−×÷*/^_()√]/i.test(`${eqMatch[1]} ${eqMatch[3]}`);
+      if (lhsWords <= 5 && hasMath) return true;
+    }
+    return false;
+  }
+
+  const text = (value) =>
+    ["number", "string"].includes(typeof value)
+      ? normalizeForRichPdf(value).trim()
+      : "";
+
+  // Only convert familiar, standalone chemical formulas in prose.
+  function prepareLine(line, formula) {
+    if (formula && line.includes("=")) {
+      line = line.replace(
+        /([A-Za-z0-9})])\s+imes\s+(?=[\dA-Za-z(])/g,
+        "$1 \\times ",
+      );
+    }
+    if (!line.includes("$") && !line.includes("\\") && !line.includes("://")) {
+      line = line.replace(
+        /\b(H2O2?|CO2|O2|N2|H2|CH4|NH3|H2SO4|HNO3|CaCO3|Na2CO3|C6H12O6)\b/g,
+        (m) => m.replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[d]),
+      );
+    }
+    return line;
+  }
+
+  function blocksFor(notes) {
+    const blocks = [];
+    const list = (v) => (Array.isArray(v) ? v : [v]);
+    function add(kind, value) {
+      const content = text(value);
+      if (content) blocks.push({ kind, content });
+    }
+    for (const topic of list(notes?.topics)) {
+      if (!topic) continue;
+      if (typeof topic === "string") {
+        add("body", topic);
+        continue;
+      }
+      const pos = blocks.length;
+      add("body", topic.summary);
+      for (const b of list(topic.bullets))
+        add(
+          !/^[^:=]{2,42}:\s/.test(b) && looksLikeFormula(b)
+            ? "Formula"
+            : "bullet",
+          b,
+        );
+      for (const f of list(topic.formulas)) add("Formula", f);
+      for (const ex of list(topic.examples)) add("Example", ex);
+      add(
+        looksLikeFormula(topic.callout) ? "Formula" : "Key Point",
+        topic.callout,
+      );
+      if (blocks.length > pos)
+        blocks.splice(pos, 0, {
+          kind: "heading",
+          content: text(topic.heading),
+        });
+    }
+    const takeaways = list(notes?.keyTakeaways).map(text).filter(Boolean);
+    if (takeaways.length) {
+      add("section", "Key Takeaways");
+      for (const item of takeaways) add("takeaway", item);
+    }
+    if (!blocks.length)
+      throw new Error("No detailed notes or takeaways available to export.");
+    return blocks;
+  }
+
+  // All layout measurements below are in millimetres.
+  const pt = 25.4 / 72,
+    density = 12;
+  function canvasFor(w, h) {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(w * density);
+    c.height = Math.ceil(h * density);
+    const ctx = c.getContext("2d");
+    ctx.scale(density, density);
+    return ctx;
+  }
+
+  function hasMatrixEnv(tex) {
+    return /\\begin\s*\{(?:p?b?B?v?V?matrix|cases|aligned|array)\}/.test(tex);
+  }
+
+  function readSvgViewBox(svg) {
+    if (svg.viewBox?.baseVal && svg.viewBox.baseVal.width > 0 && svg.viewBox.baseVal.height > 0) {
+      return svg.viewBox.baseVal;
+    }
+    const attr = svg.getAttribute("viewBox");
+    if (attr) {
+      const parts = attr.trim().split(/[\s,]+/).map(Number);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        return { x: parts[0], y: parts[1], width: parts[2], height: parts[3] };
+      }
+    }
+    return null;
+  }
+
+  function findMatchingParen(str, openIdx) {
+    let depth = 0;
+    for (let i = openIdx; i < str.length; i++) {
+      if (str[i] === "(") depth++;
+      else if (str[i] === ")") {
+        depth--;
+        if (depth === 0) return i;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Separates a formula line from its variable description/legend before MathJax rendering.
+   * Handles:
+   * - "eq (var: desc, var2: desc2)" or "eq (var = desc, ...)"
+   * - "eq, where var is ..." / "eq — where ..." / "eq; where ..."
+   * - Multi-line formula blocks where later lines start with "where" or variable definitions
+   */
+  function splitFormulaAndDescription(rawContent) {
+    const str = String(rawContent ?? "").trim();
+    if (!str) return { formula: "", description: "" };
+
+    // 1. Multi-line: check if line 2+ starts with "where" or descriptive legend
+    const lines = str.split("\n");
+    if (lines.length > 1) {
+      const firstLine = lines[0].trim();
+      const restText = lines.slice(1).join("\n").trim();
+      if (
+        /^(?:where|here)\b/i.test(restText) ||
+        (/^[A-Za-z][A-Za-z0-9_\\{}\s]{0,20}\s*[:=]\s*[A-Za-z]{3,}/.test(restText) &&
+          !restText.includes("\\frac"))
+      ) {
+        return { formula: firstLine, description: restText };
+      }
+    }
+
+    // 2. Trailing balanced parenthetical description: "I_L = ... (V_TH: voltage, R_L: load)"
+    if (str.endsWith(")")) {
+      const lastOpen = (() => {
+        let depth = 0;
+        for (let i = str.length - 1; i >= 0; i--) {
+          if (str[i] === ")") depth++;
+          else if (str[i] === "(") {
+            depth--;
+            if (depth === 0) return i;
+          }
+        }
+        return -1;
+      })();
+      if (lastOpen > 0) {
+        const prefix = str.slice(0, lastOpen).trim();
+        const inside = str.slice(lastOpen + 1, -1).trim();
+        const looksLikeLegend =
+          /\bwhere\b/i.test(inside) ||
+          /^[A-Za-z\\][A-Za-z0-9_\\{}\s]{0,24}\s*[:=]\s*[A-Za-z]{2,}/.test(inside);
+        if (prefix.includes("=") && looksLikeLegend && !/\\(?:left|right)\s*$/.test(prefix)) {
+          return { formula: prefix, description: inside };
+        }
+      }
+    }
+
+    // 3. Inline "where ..." clause separated by comma, semicolon, dash, or em-dash
+    const whereMatch = str.match(/^(.*?(?:=|\\frac|\\int|\\sum|\\lim|\\sqrt).*?)(?:\s*[,;—–-]\s*|\s+)(where\s+.+)$/i);
+    if (whereMatch && whereMatch[1].trim() && whereMatch[2].trim()) {
+      return {
+        formula: whereMatch[1].trim().replace(/[,;—–-]+$/, "").trim(),
+        description: whereMatch[2].trim(),
+      };
+    }
+
+    return { formula: str, description: "" };
+  }
+
+  /**
+   * Extracts balanced-brace LaTeX expressions from a plain line so nested
+   * formulas like `I_L = \frac{V_{TH}}{R_{TH} + R_L}` are never shredded at spaces.
+   */
+  function extractMathSpans(line) {
+    const spans = [];
+    const len = line.length;
+    let i = 0;
+    let textBuf = "";
+
+    const flushText = () => {
+      if (textBuf) {
+        spans.push({ isMath: false, value: textBuf });
+        textBuf = "";
+      }
+    };
+
+    const readBalancedCmdExpr = (startIdx) => {
+      let p = startIdx;
+      while (p < len) {
+        if (line[p] === "{") {
+          const g = readBalancedBraces(line, p);
+          if (g) {
+            p = g.endIdx;
+            continue;
+          }
+          break;
+        }
+        if (line.slice(p).match(/^\\left\b/)) {
+          p += 5;
+          let lrDepth = 1;
+          while (p < len && lrDepth > 0) {
+            if (line.slice(p).match(/^\\left\b/)) {
+              lrDepth++;
+              p += 5;
+              continue;
+            }
+            if (line.slice(p).match(/^\\right\b/)) {
+              lrDepth--;
+              p += 6;
+              if (p < len && /[()[\]{}|.]/.test(line[p])) p++;
+              continue;
+            }
+            p++;
+          }
+          continue;
+        }
+        if (line.slice(p).match(/^\\begin\s*\{/)) {
+          const envMatch = line.slice(p).match(/^\\begin\s*\{([A-Za-z*]+)\}/);
+          if (envMatch) {
+            const endTag = `\\end{${envMatch[1]}}`;
+            const endIdx = line.indexOf(endTag, p);
+            if (endIdx !== -1) {
+              p = endIdx + endTag.length;
+              continue;
+            }
+          }
+        }
+        if (line.slice(p).match(/^\\[a-zA-Z]+/)) {
+          const cm = line.slice(p).match(/^\\[a-zA-Z]+/);
+          p += cm[0].length;
+          continue;
+        }
+        if (line[p] === "^" || line[p] === "_") {
+          p++;
+          if (line[p] === "{") {
+            const g = readBalancedBraces(line, p);
+            if (g) {
+              p = g.endIdx;
+              continue;
+            }
+          }
+          continue;
+        }
+        if (/[A-Za-z0-9+\-−×÷*/=.,:;()[\]|'°]/.test(line[p])) {
+          p++;
+          continue;
+        }
+        if (/\s/.test(line[p])) {
+          // Only stop on whitespace if followed by plain prose words
+          const nextToken = line.slice(p).match(/^\s+([A-Za-z]{3,})\b/);
+          const isMathWord =
+            nextToken &&
+            /^(?:sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp|lim|det|max|min|mod|deg|rad|dx|dy|dt|ds|dz)$/i.test(
+              nextToken[1],
+            );
+          if (nextToken && !isMathWord && !line.slice(p).trimStart().startsWith("\\")) {
+            break;
+          }
+          p++;
+          continue;
+        }
+        break;
+      }
+      return p;
+    };
+
+    while (i < len) {
+      const rest = line.slice(i);
+      // Skip URLs
+      if (/^https?:\/\//i.test(rest)) {
+        const endUrl = rest.search(/\s/);
+        const take = endUrl === -1 ? rest.length : endUrl;
+        textBuf += rest.slice(0, take);
+        i += take;
+        continue;
+      }
+      // Explicit LaTeX command starting a math span
+      if (/^\\(?:[dt]?frac|sqrt|int|iint|oint|sum|prod|lim|left|begin|partial|nabla|operatorname|mathrm|mathbf|sin|cos|tan|cot|sec|csc|cosec)\b/.test(rest)) {
+        const endIdx = readBalancedCmdExpr(i);
+        if (endIdx > i) {
+          flushText();
+          spans.push({ isMath: true, value: line.slice(i, endIdx).trim() });
+          i = endIdx;
+          continue;
+        }
+      }
+      textBuf += line[i];
+      i++;
+    }
+    flushText();
+    return spans;
+  }
+
+  async function equation(tex, em, max, display = false) {
+    const mj = window.MathJax;
+    const rawTex = String(tex ?? "").trim();
+    if (!rawTex) return null;
+
+    tex = normalizeAngles(rawTex)
+      .replace(/\\cosec\b/g, "\\operatorname{cosec}")
+      .replace(/</g, "\\lt ")
+      .replace(/>/g, "\\gt ");
+
+    // Allow `&` strictly inside matrix/cases/aligned environments
+    const forbiddenChar = hasMatrixEnv(tex) ? /[<>%#]/ : /[<>%#&]/;
+    if (
+      !mj?.tex2svgPromise ||
+      tex.length > 2500 ||
+      forbiddenChar.test(tex) ||
+      /\\(?:href|url|style|class|cssId|require|includegraphics|html|def|newcommand|unicode)\b/.test(
+        tex,
+      )
+    )
+      return null;
+
+    try {
+      // Ensure MathJax startup completed before calling tex2svgPromise
+      if (mj.startup?.promise) await mj.startup.promise;
+      // Group multi-digit and signed exponents/subscripts without absorbing later operators
+      const input = tex.replace(/([\^_])([+-]?\d+(?:\.\d+)?)/g, "$1{$2}");
+      const node = await mj.tex2svgPromise(input, { display });
+      const svg = node?.querySelector?.("svg");
+      if (
+        !svg ||
+        svg.querySelector(
+          'merror,[data-mml-node="merror"],[data-mjx-error],a,image,script,foreignObject,use',
+        )
+      )
+        return null;
+      const vb = readSvgViewBox(svg);
+      if (!vb) return null;
+      const { y, width: w, height: h } = vb;
+
+      let width = (w * em) / 1000;
+      let height = (h * em) / 1000;
+      let scale = 1;
+
+      // Gracefully scale down wide or tall formulas to fit cleanly without clipping or failing
+      const maxWidth = Math.max(20, max - 1.5);
+      const maxHeight = 75;
+      if (width > maxWidth) scale = Math.min(scale, maxWidth / width);
+      if (height > maxHeight) scale = Math.min(scale, maxHeight / height);
+      if (scale < 0.45) return null;
+
+      width *= scale;
+      height *= scale;
+      const effEm = em * scale;
+
+      svg.setAttribute("width", String(Math.ceil(width * density)));
+      svg.setAttribute("height", String(Math.ceil(height * density)));
+      svg.style.cssText = "color:#202631";
+      const image = new Image();
+      image.src =
+        "data:image/svg+xml;charset=utf-8," +
+        encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await image.decode();
+      const pad = 0.45;
+      const ctx = canvasFor(width + pad * 2, height + pad * 2);
+      ctx.drawImage(image, pad, pad, width, height);
+      return {
+        w: width + pad * 2,
+        up: (-y * effEm) / 1000 + pad,
+        down: ((h + y) * effEm) / 1000 + pad,
+        canvas: ctx.canvas,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async function generateAndSavePdf(bundle, customName, signal) {
+    const blocks = blocksFor(bundle.notes);
+    const doc = new window.jspdf.jsPDF({
+      unit: "mm",
+      format: "a4",
+      compress: true,
+      putOnlyUsedFonts: true,
+    });
+    const colors = NB_COLORS,
+      left = 22,
+      right = 195,
+      bottom = 278;
+    const measure = canvasFor(1, 1);
+    const title = text(customName) || "Study Notes";
+    const filename = buildStampedFilename(title);
+    let cursor = 0,
+      chapter = 0,
+      lastYield = performance.now();
+    await document.fonts?.ready;
+    try {
+      await window.MathJax?.startup?.promise;
+    } catch {
+      /* use readable source */
+    }
+    async function checkpoint() {
+      if (performance.now() - lastYield > 28) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        lastYield = performance.now();
+      }
+      signal.throwIfAborted();
+    }
+    function font(size, bold, color = colors.inkDark) {
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.setFontSize(size);
+      doc.setTextColor(...color);
+    }
+    function page(first = false) {
+      if (!first) doc.addPage();
+      doc.setLineWidth(0.16);
+      doc.setDrawColor(...colors.ruledLine);
+      for (let y = 27; y <= bottom; y += 7) doc.line(10, y, 200, y);
+      doc.setDrawColor(...colors.marginRule);
+      doc.line(18, 19, 18, bottom);
+      doc.setFillColor(...colors.inkDark);
+      doc.roundedRect(left, 10, 27, 6, 1, 1, "F");
+      font(8, true, colors.white);
+      doc.text("LAZY NOTES", 25, 14.2);
+      font(9, false, colors.inkMuted);
+      doc.text(
+        new Date().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+        right,
+        14.2,
+        { align: "right" },
+      );
+      cursor = 21;
+    }
+
+    async function layout(
+      content,
+      size,
+      bold,
+      max,
+      formula,
+      emphasize = false,
+    ) {
+      const em = size * pt;
+      const family =
+        (bold ? "bold " : "") +
+        em +
+        'px Arial, "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif';
+      measure.font = family;
+      font(size, bold);
+      const rows = [];
+      let items = [],
+        used = 0,
+        spaces = "";
+      function flush() {
+        let up = em,
+          down = em * 0.38;
+        for (const a of items) {
+          up = Math.max(up, a.up);
+          down = Math.max(down, a.down);
+        }
+        rows.push({ items, up, height: up + down + 1.35 });
+        items = [];
+        used = 0;
+        spaces = "";
+      }
+      let strongWord = false;
+      function word(s) {
+        const vector = /^[\x20-\x7e]+$/.test(s);
+        if (vector)
+          return {
+            s,
+            w: doc.getTextWidth(s),
+            up: em,
+            down: em * 0.3,
+            vector,
+            strong: strongWord,
+          };
+        const metrics = measure.measureText(s);
+        const pad = Math.max(0, metrics.actualBoundingBoxLeft) + 0.35;
+        return {
+          s,
+          w:
+            pad +
+            Math.max(metrics.width, metrics.actualBoundingBoxRight) +
+            0.35,
+          up: Math.max(em, metrics.actualBoundingBoxAscent) + 0.35,
+          down: Math.max(em * 0.35, metrics.actualBoundingBoxDescent) + 0.35,
+          pad,
+          family,
+        };
+      }
+      function place(atom) {
+        let gap = used ? doc.getTextWidth(spaces) : 0;
+        if (used + gap + atom.w > max && items.length) {
+          flush();
+          gap = 0;
+        }
+        items.push({ ...atom, x: used + gap });
+        used += gap + atom.w;
+        spaces = "";
+      }
+      async function plain(s) {
+        const a = word(s);
+        if (a.w <= max) {
+          place(a);
+          return;
+        }
+        if (items.length) flush();
+        let chunk = "";
+        for (const c of characters(s)) {
+          if (chunk && word(chunk + c).w > max) {
+            place(word(chunk));
+            flush();
+            chunk = "";
+            await checkpoint();
+          }
+          if (!chunk && word(c).w > max)
+            throw new Error("An individual character is too wide to print.");
+          chunk += c;
+        }
+        if (chunk) place(word(chunk));
+      }
+      for (const raw of content.split("\n")) {
+        const line = prepareLine(raw, formula);
+        const src = formula
+          ? line
+            .trim()
+            .replace(/^\$\$([\s\S]+)\$\$$/, "$1")
+            .replace(/^\$([^$]+)\$$/, "$1")
+            .replace(/^\\\[([\s\S]+)\\\]$/, "$1")
+            .replace(/^\\\(([\s\S]+)\\\)$/, "$1")
+            .replace(/^(\d+|[a-z])\s*\/\s*(\d+|[a-z])$/, "\\frac{$1}{$2}")
+            .trim()
+          : line.trim();
+        const mathSource = normalizeAngles(src);
+        const hasProseSentence =
+          /\b(?:is|are|was|were|represents|denotes|means|where|for|with|when|from|that|this|the|and|given|find|calculate)\b/i.test(
+            src.replace(/\\(?:text|mathrm|operatorname)\s*\{[^{}]*\}/g, ""),
+          );
+        const whole =
+          formula &&
+          src &&
+          !hasProseSentence &&
+          !/\$|\\[([]/.test(src) &&
+          (/[\\^_=]/.test(src) || hasMatrixEnv(src));
+        const full = whole ? await equation(mathSource, em, max, true) : null;
+        if (full) {
+          place(full);
+          flush();
+          continue;
+        }
+        // Explicit math delimiters take priority; otherwise extract balanced-brace LaTeX spans whole.
+        let lead = emphasize && /^[^:=]{2,42}:\s/.test(line);
+        const chunks = line.split(
+          /(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.*?\\\)|\\\[.*?\\\])/g,
+        );
+        for (let i = 0; i < chunks.length; i++) {
+          const chunk = chunks[i];
+          if (i % 2) {
+            const edge =
+              chunk.startsWith("$$") || chunk.startsWith("\\") ? 2 : 1;
+            const math = await equation(
+              chunk.slice(edge, -edge),
+              em,
+              max,
+              formula,
+            );
+            if (math) {
+              place(math);
+              continue;
+            }
+          }
+          // Extract complete nested LaTeX spans before splitting into words!
+          const spans = extractMathSpans(chunk);
+          for (const span of spans) {
+            if (span.isMath) {
+              await checkpoint();
+              const spanAtom = await equation(span.value, em, max, formula);
+              if (spanAtom) {
+                place(spanAtom);
+                continue;
+              }
+            }
+            for (const match of span.value.matchAll(/\s+|\S+/g)) {
+              const s = match[0];
+              if (/^\s/.test(s)) {
+                spaces += s;
+                continue;
+              }
+              await checkpoint();
+              const mathLike =
+                /\\(?:[dt]?frac|sqrt|sum|int|iint|oint|lim|partial|nabla|prod|sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp)\b|[\^_]\{|[A-Za-z0-9)]\^|^[A-Za-z]_(?:\d+|[A-Za-z]+)$/.test(
+                  s,
+                );
+              const atom =
+                mathLike && !s.includes("://")
+                  ? await equation(s, em, max, formula)
+                  : null;
+              if (atom) place(atom);
+              else {
+                strongWord = lead;
+                if (lead) font(size, true);
+                await plain(formatMathForPdf(s));
+                font(size, bold);
+                if (s.endsWith(":")) lead = false;
+              }
+            }
+          }
+        }
+        flush();
+      }
+      return rows;
+    }
+
+    function paint(row, x, size, bold) {
+      const baseline = cursor + row.up + 0.6;
+      font(size, bold, colors.inkBody);
+      for (const a of row.items) {
+        const px = x + a.x,
+          py = baseline - a.up;
+        if (a.vector) {
+          font(
+            size,
+            bold || a.strong,
+            a.strong ? colors.inkDark : colors.inkBody,
+          );
+          doc.text(a.s, px, baseline);
+          continue;
+        }
+        let canvas = a.canvas;
+        if (!canvas) {
+          const ctx = canvasFor(a.w, a.up + a.down);
+          ctx.font = a.family;
+          ctx.fillStyle = "#2d3440";
+          ctx.fillText(a.s, a.pad, a.up);
+          canvas = ctx.canvas;
+        }
+        doc.addImage(
+          canvas,
+          "PNG",
+          px,
+          py,
+          a.w,
+          a.up + a.down,
+          undefined,
+          "FAST",
+        );
+      }
+      cursor += row.height;
+    }
+    page(true);
+    blocks.unshift({ kind: "title", content: title });
+    const plans = [];
+    for (const { kind, content } of blocks) {
+      await checkpoint();
+      const heading = kind === "heading",
+        section = kind === "section",
+        banner = kind === "title";
+      const bold = heading || section || banner;
+      const size = banner ? 19 : bold ? 14 : kind === "Formula" ? 14 : 11;
+      const yellow = kind === "Formula";
+      const label = yellow || kind === "Key Point" || kind === "Example";
+      const boxed = label || kind === "takeaway";
+      const bullet = kind === "bullet" || kind === "takeaway";
+      const x = left + (boxed ? 4 : 0) + (bullet ? 5 : 0);
+      if (heading) chapter++;
+      const split = yellow ? splitFormulaAndDescription(content) : { formula: content, description: "" };
+      const rows = await layout(
+        (split.formula || content || "Topic " + chapter),
+        size,
+        bold,
+        right - x - (boxed ? 4 : 0),
+        yellow,
+        kind === "bullet" || kind === "Example",
+      );
+      if (split.description) {
+        const legend = await layout(
+          split.description,
+          9.5,
+          false,
+          right - x - 4,
+          false,
+          true,
+        );
+        if (legend.length) {
+          // Subtle breathing room between equation and its variable legend
+          legend[0].up += 1.6;
+          legend[0].height += 1.6;
+        }
+        rows.push(...legend.map((r) => ({ ...r, size: 9.5 })));
+      }
+      const pad = kind === "takeaway" ? 1.5 : boxed ? 2.2 : 0,
+        overhead = pad * 2 + (label ? 6 : 0);
+      const gap = kind === "takeaway" ? 2 : boxed ? 3 : bold ? 2.8 : 1.5;
+      const height = overhead + rows.reduce((sum, r) => sum + r.height, 0);
+      plans.push({
+        kind,
+        heading,
+        section,
+        banner,
+        bold,
+        size,
+        yellow,
+        label,
+        boxed,
+        bullet,
+        x,
+        rows,
+        chapter,
+        pad,
+        overhead,
+        gap,
+        height,
+      });
+    }
+    for (const [index, plan] of plans.entries()) {
+      const {
+        kind,
+        heading,
+        section,
+        banner,
+        bold,
+        size,
+        yellow,
+        label,
+        boxed,
+        bullet,
+        x,
+        rows,
+        chapter,
+        pad,
+        overhead,
+        gap,
+      } = plan;
+      // Measure a whole topic before deciding whether to move it to a new sheet.
+      const capacity = bottom - 21;
+      let reserve = plan.height;
+      if (heading || section) {
+        let group = reserve;
+        for (
+          let j = index + 1;
+          j < plans.length && !plans[j].bold && group <= capacity;
+          j++
+        ) {
+          group += plans[j - 1].gap + plans[j].height;
+        }
+        const next = plans[index + 1];
+        reserve =
+          group <= capacity
+            ? group
+            : reserve + gap + (next ? next.overhead + next.rows[0].height : 0);
+      }
+      if (reserve <= capacity && cursor + reserve > bottom) page();
+      let start = 0;
+      while (start < rows.length) {
+        await checkpoint();
+
+        let need = overhead + rows[start].height;
+        if (bold)
+          need += Math.min(
+            20,
+            rows
+              .slice(start + 1, start + 3)
+              .reduce((sum, r) => sum + r.height, 0) + 14,
+          );
+        if (cursor + need > bottom) page();
+        let end = start,
+          height = overhead;
+        while (
+          end < rows.length &&
+          cursor + height + rows[end].height <= bottom
+        )
+          height += rows[end++].height;
+        if (end === start) throw new Error("A line is too tall to print.");
+        if (boxed) {
+          doc.setFillColor(...(yellow ? colors.formulaBg : colors.importantBg));
+          doc.roundedRect(left, cursor, right - left, height, 1.4, 1.4, "F");
+          doc.setDrawColor(
+            ...(yellow ? colors.formulaBorder : colors.importantBorder),
+          );
+          doc.setLineWidth(0.7);
+          doc.line(left, cursor + 1, left, cursor + height - 1);
+          cursor += pad;
+        }
+        if (label) {
+          font(8.5, true);
+          doc.text(
+            kind.toUpperCase() + (start ? " (CONTINUED)" : ""),
+            left + 4,
+            cursor + 3.5,
+          );
+          cursor += 6;
+        }
+        if (!start && heading) {
+          doc.setFillColor(...colors.inkDark);
+          doc.roundedRect(7, cursor, 9, 6, 1, 1, "F");
+          font(8, true, colors.white);
+          doc.text(String(chapter), 11.5, cursor + 4.1, { align: "center" });
+        }
+        if (!start && bullet) {
+          doc.setFillColor(...colors.inkDark);
+          doc.circle(x - 3, cursor + rows[start].up - 1, 0.65, "F");
+        }
+        for (; start < end; start++)
+          paint(rows[start], x, rows[start].size || size, bold);
+        cursor += pad;
+        if (start < rows.length) page();
+      }
+      if (bold) {
+        doc.setDrawColor(...colors.inkDark);
+        doc.setLineWidth(banner ? 0.55 : 0.25);
+        doc.line(left, cursor, right, cursor);
+      }
+      cursor += gap;
+    }
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      font(8, false, colors.inkMuted);
+      doc.setDrawColor(...colors.marginRule);
+      doc.setLineWidth(0.2);
+      doc.line(12, 284, 198, 284);
+      doc.text("Lazy Notes - Stay Lazy, Learn Smart.", 15, 289);
+      doc.text("Page " + i + " of " + total, right, 289, { align: "right" });
+    }
+    signal.throwIfAborted();
+    await doc.save(filename, { returnPromise: true });
+    return filename;
+  }
+  let active = null;
+  function openRenameAndDownloadModal(bundle) {
+    if (active) {
+      active.focus();
+      return;
+    }
+    const defaultTitle = cleanName(bundle.meta?.title);
+
+    const overlay = document.createElement("div");
+    overlay.id = "pdf-rename-modal-overlay";
+    overlay.className = "pdf-rename-overlay no-print";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "pdf-rename-title");
+
+    const dialog = document.createElement("div");
+    dialog.className = "pdf-rename-dialog";
+
+    const heading = document.createElement("h3");
+    heading.id = "pdf-rename-title";
+    heading.className = "pdf-rename-title";
+    heading.textContent = "Name Your Study Notes PDF";
+
+    const sub = document.createElement("p");
+    sub.className = "pdf-rename-sub";
+    sub.textContent =
+      "Includes your detailed notebook notes, highlighted formulas, and key takeaways.";
+
+    const form = document.createElement("form");
+    form.className = "pdf-rename-form";
+
+    const label = document.createElement("label");
+    label.setAttribute("for", "pdf-rename-input");
+    label.className = "pdf-rename-label";
+    label.textContent = "PDF Name";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "pdf-rename-input";
+    input.className = "pdf-rename-input";
+    input.value = defaultTitle;
+    input.maxLength = 72;
+    input.placeholder = "Enter a name for your PDF";
+    input.required = true;
+
+    const preview = document.createElement("p");
+    preview.className = "pdf-rename-preview";
+    const updatePreview = () => {
+      preview.textContent = `File: ${buildStampedFilename(input.value)}`;
+    };
+    updatePreview();
+
+    const actions = document.createElement("div");
+    actions.className = "pdf-rename-actions";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn-secondary btn-sm";
+    cancelBtn.textContent = "Cancel";
+
+    const confirmBtn = document.createElement("button");
+    confirmBtn.type = "submit";
+    confirmBtn.className = "btn btn-primary btn-sm";
+    confirmBtn.textContent = "Download PDF";
+
+    actions.append(cancelBtn, confirmBtn);
+    form.append(label, input, preview, actions);
+    dialog.append(heading, sub, form);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    const previousFocus = document.activeElement;
+
+    const controller = new AbortController();
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    form.insertBefore(status, actions);
+    const close = () => {
+      controller.abort();
+      document.removeEventListener("keydown", onKeyDown);
+      overlay.remove();
+      active = null;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+      if (e.key === "Tab") {
+        const first = input.disabled ? cancelBtn : input,
+          last = confirmBtn.disabled ? cancelBtn : confirmBtn;
+        if (
+          !overlay.contains(document.activeElement) ||
+          (e.shiftKey
+            ? document.activeElement === first
+            : document.activeElement === last)
+        ) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+    };
+    active = {
+      focus: () => (input.disabled ? cancelBtn : input).focus(),
+      close,
+    };
+    document.addEventListener("keydown", onKeyDown);
+    input.addEventListener("input", updatePreview);
+    cancelBtn.addEventListener("click", close);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) close();
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (confirmBtn.disabled) return;
+      const chosen = input.value.trim();
+      if (!chosen) {
+        status.textContent = "Please enter a PDF name.";
+        input.focus();
+        return;
+      }
+      confirmBtn.disabled = input.disabled = true;
+      cancelBtn.focus();
+      status.textContent = "Preparing your PDF…";
+      try {
+        await generateAndSavePdf(
+          bundle,
+          chosen === defaultTitle ? text(bundle.meta?.title) || chosen : chosen,
+          controller.signal,
+        );
+      } catch {
+        if (controller.signal.aborted) return;
+        status.textContent =
+          "PDF export failed. Please retry or use Print to PDF.";
+        confirmBtn.disabled = input.disabled = false;
+        input.focus();
+        return;
+      }
+      if (controller.signal.aborted) return;
+      close();
+      window.LazyNotesShowToast?.("PDF download requested.", {
+        variant: "success",
+        mascotSrc: "assets/images/ghost-about.png",
+        durationMs: 4000,
+      });
+    });
+    window.requestAnimationFrame(() => {
+      if (overlay.isConnected) {
+        input.focus();
+        input.select();
+      }
+    });
+  }
+  function downloadStudyNotesPDF(bundle) {
+    if (typeof window.jspdf?.jsPDF !== "function")
+      throw new Error("Load jsPDF before exporting your notes.");
+    blocksFor(bundle?.notes);
+    openRenameAndDownloadModal(bundle);
+  }
+  window.LazyNotesPDF = {
+    downloadStudyNotesPDF,
+    buildStampedFilename,
+    formatMathForPdf,
+    tokenizeRichMath,
+    cancelExport: () => active?.close(),
+  };
+})();

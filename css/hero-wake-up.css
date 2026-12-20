@@ -1,0 +1,739 @@
+/* ==========================================================================
+   Lazy Notes — "The Living Hero"
+   Scoped strictly to #home (.lh-*) on index.html.
+   ========================================================================== */
+
+:root {
+  --lh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lh-ink: #f5f5f7;
+  --lh-ink-soft: #a1a1aa;
+  --lh-ink-dim: #71717a;
+  --lh-silver: #d4d4dc;
+  --lh-edge: rgba(255, 255, 255, 0.13);
+  --lh-edge-strong: rgba(235, 235, 244, 0.42);
+  --lh-surface: linear-gradient(180deg, rgba(28, 28, 34, 0.94) 0%, rgba(16, 16, 20, 0.97) 100%);
+  --lh-desk-top: linear-gradient(135deg, #32323b 0%, #202028 56%, #15151b 100%);
+  --lh-desk-front: linear-gradient(180deg, #1b1b21 0%, #101014 100%);
+  --lh-sweep: linear-gradient(108deg, transparent 34%, rgba(255, 255, 255, 0.72) 50%, transparent 66%);
+  --lh-rot-grad: linear-gradient(135deg, #f5f5f7 0%, #d4d4dc 60%, #a1a1aa 100%);
+  --lh-ambient: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.11), transparent 68%);
+}
+
+[data-theme="light"] {
+  --lh-ink: #141417;
+  --lh-ink-soft: #52525b;
+  --lh-ink-dim: #71717a;
+  --lh-silver: #52525b;
+  --lh-edge: rgba(15, 23, 42, 0.13);
+  --lh-edge-strong: rgba(15, 23, 42, 0.3);
+  --lh-surface: linear-gradient(180deg, #ffffff 0%, #f3f5f9 100%);
+  --lh-desk-top: linear-gradient(135deg, #ffffff 0%, #edf1f7 60%, #e2e8f0 100%);
+  --lh-desk-front: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  --lh-sweep: linear-gradient(108deg, transparent 34%, rgba(255, 255, 255, 0.88) 50%, transparent 66%);
+  --lh-rot-grad: linear-gradient(135deg, #111114 0%, #3f3f46 62%, #71717a 100%);
+  --lh-ambient: radial-gradient(circle at 50% 48%, rgba(15, 23, 42, 0.08), transparent 68%);
+}
+
+/* ==================== LAYOUT & VERTICAL BALANCE ==================== */
+#home.story-hero {
+  position: relative;
+  padding: 102px 0 64px;
+  min-height: min(82vh, 740px);
+  display: flex;
+  align-items: center;
+  overflow-x: clip;
+}
+
+#home .story-hero-grid {
+  position: relative;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1.06fr) minmax(320px, 0.94fr);
+  gap: clamp(32px, 4.5vw, 60px);
+  align-items: center;
+}
+
+/* Reversible scroll-driven parallax layers */
+.lh-copy-layer {
+  transform: translate3d(0, calc(var(--lh-scroll, 0) * -44px), 0);
+  opacity: calc(1 - var(--lh-scroll, 0) * 0.56);
+  will-change: transform, opacity;
+}
+
+.lh-visual-layer {
+  transform: translate3d(0, calc(var(--lh-scroll, 0) * -20px), 0);
+  opacity: calc(1 - var(--lh-scroll, 0) * 0.34);
+  will-change: transform, opacity;
+}
+
+/* ==================== TYPOGRAPHY HIERARCHY ==================== */
+.lh-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lh-ink-soft);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 420ms var(--lh-ease) 40ms, transform 460ms var(--lh-ease) 40ms;
+}
+
+.lh-kicker::before {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+#home.is-hero-visible .lh-kicker {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stable Main Brand Heading + One-Shot Metallic Sweep */
+.lh-title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 12px;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(3rem, 6.2vw, 4.85rem);
+  font-weight: 800;
+  letter-spacing: -0.042em;
+  line-height: 1.02;
+  padding-bottom: 0.06em;
+  background: linear-gradient(135deg, #ffffff 0%, #d4d4d8 54%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 520ms var(--lh-ease) 120ms, transform 560ms var(--lh-ease) 120ms;
+}
+
+[data-theme="light"] .lh-title {
+  background: linear-gradient(135deg, #09090b 0%, #27272a 58%, #52525b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#home.is-hero-visible .lh-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lh-title-sweep {
+  position: absolute;
+  inset: -4px -8px;
+  pointer-events: none;
+  background: var(--lh-sweep);
+  transform: translateX(-115%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+#home.is-hero-visible .lh-title-sweep {
+  animation: lhTitleSweep 700ms var(--lh-ease) 680ms 1 forwards;
+}
+
+@keyframes lhTitleSweep {
+  0% { opacity: 0; transform: translateX(-115%); }
+  20% { opacity: 0.88; }
+  85% { opacity: 0.65; }
+  100% { opacity: 0; transform: translateX(115%); }
+}
+
+/* Vertical Masked Rotating Headline (Fixed height -> zero layout shift) */
+.lh-rotator {
+  position: relative;
+  height: clamp(2.1rem, 3.2vw, 2.6rem);
+  margin: 0 0 18px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 480ms var(--lh-ease) 240ms, transform 520ms var(--lh-ease) 240ms;
+}
+
+#home.is-hero-visible .lh-rotator {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lh-rot-phrase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  margin: 0;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(1.22rem, 2.15vw, 1.68rem);
+  font-weight: 700;
+  line-height: clamp(2.1rem, 3.2vw, 2.6rem);
+  letter-spacing: -0.022em;
+  background: var(--lh-rot-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 560ms var(--lh-ease), opacity 420ms ease;
+  will-change: transform, opacity;
+}
+
+.lh-rot-phrase.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lh-rot-phrase.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -105%, 0);
+}
+
+/* Supporting Description */
+.lh-desc {
+  margin: 0 0 26px;
+  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+  line-height: 1.6;
+  color: var(--lh-ink-soft);
+  max-width: 44ch;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 480ms var(--lh-ease) 340ms, transform 520ms var(--lh-ease) 340ms;
+}
+
+#home.is-hero-visible .lh-desc {
+  opacity: calc(1 - var(--lh-scroll, 0) * 0.65);
+  transform: translateY(0);
+}
+
+/* CTA Buttons */
+.lh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 22px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 480ms var(--lh-ease) 440ms, transform 520ms var(--lh-ease) 440ms;
+}
+
+#home.is-hero-visible .lh-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lh-actions .st-btn svg {
+  transition: transform 180ms var(--lh-ease);
+}
+
+.lh-actions .st-btn:hover svg {
+  transform: translateX(4px);
+}
+
+.lh-actions .st-btn:focus-visible {
+  outline: 2px solid var(--lh-silver);
+  outline-offset: 3px;
+}
+
+/* Subtle 4-Scene Indicator Dots */
+.lh-scene-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 480ms ease 540ms;
+}
+
+#home.is-hero-visible .lh-scene-dots {
+  opacity: 1;
+}
+
+.lh-scene-dot {
+  width: 24px;
+  height: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--lh-edge);
+  cursor: pointer;
+  transition: width 260ms var(--lh-ease), background 240ms ease;
+}
+
+.lh-scene-dot:hover {
+  background: var(--lh-ink-soft);
+}
+
+.lh-scene-dot.is-active {
+  width: 42px;
+  background: var(--lh-ink);
+}
+
+.lh-scene-dot:focus-visible {
+  outline: 2px solid var(--lh-silver);
+  outline-offset: 3px;
+}
+
+/* ==================== LIVING WORKSTATION ENVIRONMENT ==================== */
+.lh-stage {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  height: 386px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 640ms var(--lh-ease) 220ms, transform 680ms var(--lh-ease) 220ms;
+}
+
+#home.is-hero-visible .lh-stage {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Soft pointer-responsive directional ambient lighting */
+.lh-ambient {
+  position: absolute;
+  width: 340px;
+  height: 300px;
+  top: 24px;
+  left: 50%;
+  transform: translate3d(calc(-50% + var(--px, 0) * 14px), calc(var(--py, 0) * 10px), 0);
+  border-radius: 50%;
+  background: var(--lh-ambient);
+  filter: blur(18px);
+  pointer-events: none;
+  transition: transform 280ms ease-out;
+}
+
+/* Minimal Metallic Workstation Surface */
+.lh-desk {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 420px;
+}
+
+.lh-desk-top {
+  height: 15px;
+  border-radius: 10px 10px 3px 3px;
+  background: var(--lh-desk-top);
+  border: 1px solid var(--lh-edge-strong);
+  border-bottom: none;
+  transform: perspective(500px) rotateX(24deg);
+  transform-origin: bottom center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.lh-desk-front {
+  height: 9px;
+  border-radius: 0 0 8px 8px;
+  background: var(--lh-desk-front);
+  border: 1px solid var(--lh-edge);
+  border-top: 1px solid var(--lh-edge-strong);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.44);
+}
+
+[data-theme="light"] .lh-desk-front {
+  box-shadow: 0 16px 28px rgba(15, 23, 42, 0.14);
+}
+
+/* ==================== LAYERED ANIMATED SVG LAZY BOO RIG ==================== */
+.lh-boo-rig-wrap {
+  position: relative;
+  z-index: 7;
+  width: 288px;
+  height: 274px;
+  margin-bottom: -14px;
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0);
+  transition: transform 260ms ease-out;
+}
+
+.lh-boo-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.34));
+}
+
+[data-theme="light"] .lh-boo-svg {
+  filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.16));
+}
+
+/* Subtle natural breathing */
+.lh-boo-body-group {
+  transform-origin: 150px 210px;
+  animation: lhBreathe 4.2s ease-in-out infinite;
+}
+
+@keyframes lhBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-4px) scaleY(1.015); }
+}
+
+/* Gentle celebratory lift on Scene 04 */
+#home[data-hero-scene="3"] .lh-boo-body-group {
+  animation: lhHappyFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes lhHappyFloat {
+  0%, 100% { transform: translateY(-3px) scale(1.01); }
+  50% { transform: translateY(-9px) scale(1.02); }
+}
+
+/* Subtle head tilt driven by pointer (--head-rot) */
+.lh-boo-head-group {
+  transform-origin: 150px 145px;
+  transform: rotate(calc(var(--head-rot, 0) * 1deg));
+  transition: transform 240ms ease-out;
+}
+
+/* Real desktop cursor eye-tracking on pupils */
+.lh-pupils {
+  transform: translate3d(calc(var(--eye-x, 0) * 1px), calc(var(--eye-y, 0) * 1px), 0);
+  transition: transform 140ms ease-out;
+}
+
+/* Natural irregular eyelid blinking */
+.lh-eyelids {
+  transform-origin: 150px 128px;
+  transform: scaleY(0);
+  transition: transform 95ms ease-in-out;
+}
+
+.lh-eyelids.is-blinking {
+  transform: scaleY(1);
+}
+
+/* Expressive Mouths synchronized to Scenes 01-04 */
+.lh-mouth {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+#home[data-hero-scene="0"] .lh-mouth--focus,
+#home[data-hero-scene="1"] .lh-mouth--focus { opacity: 1; }
+#home[data-hero-scene="2"] .lh-mouth--calm { opacity: 1; }
+#home[data-hero-scene="3"] .lh-mouth--smile { opacity: 1; }
+
+/* Independent Typing Hands (active on Scenes 01 & 02, relaxed on 03 & 04) */
+.lh-hand-l,
+.lh-hand-r {
+  transform-origin: center;
+  transition: transform 320ms var(--lh-ease);
+}
+
+#home[data-hero-scene="0"] .lh-hand-l,
+#home[data-hero-scene="1"] .lh-hand-l {
+  animation: lhTypeLeft 620ms ease-in-out infinite;
+}
+
+#home[data-hero-scene="0"] .lh-hand-r,
+#home[data-hero-scene="1"] .lh-hand-r {
+  animation: lhTypeRight 620ms ease-in-out 240ms infinite;
+}
+
+#home[data-hero-scene="2"] .lh-hand-l,
+#home[data-hero-scene="3"] .lh-hand-l {
+  transform: translate(-4px, -4px);
+}
+
+#home[data-hero-scene="2"] .lh-hand-r,
+#home[data-hero-scene="3"] .lh-hand-r {
+  transform: translate(4px, -4px);
+}
+
+@keyframes lhTypeLeft {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes lhTypeRight {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Live Laptop Screen Indicators (Synced with Scene 01-04) */
+.lh-screen-scene {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+#home[data-hero-scene="0"] .lh-screen-s0 { opacity: 1; }
+#home[data-hero-scene="1"] .lh-screen-s1 { opacity: 1; }
+#home[data-hero-scene="2"] .lh-screen-s2,
+#home[data-hero-scene="3"] .lh-screen-s2 { opacity: 1; }
+
+/* ==================== FLOATING STUDY DOCUMENTS & COMPLETED NOTEBOOK ==================== */
+.lh-docs-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -7px), 0);
+  transition: transform 280ms ease-out;
+}
+
+/* Floating transcript slips (Scene 01 scattered -> Scene 02 aligned -> Scene 03/04 folded into notebook) */
+.lh-doc {
+  position: absolute;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--lh-surface);
+  border: 1px solid var(--lh-edge);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.64rem;
+  color: var(--lh-ink-soft);
+  white-space: nowrap;
+  transition: transform 560ms var(--lh-ease), opacity 420ms ease, border-color 300ms ease;
+}
+
+[data-theme="light"] .lh-doc {
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+}
+
+.lh-doc strong {
+  color: var(--lh-ink);
+  font-weight: 600;
+}
+
+/* Scene 01: Scattered around workstation */
+.lh-doc--1 { top: 46px; left: 10px; transform: rotate(-8deg); opacity: 0.94; }
+.lh-doc--2 { top: 34px; right: 12px; transform: rotate(7deg); opacity: 0.94; }
+.lh-doc--3 { bottom: 112px; left: 6px; transform: rotate(6deg); opacity: 0.9; }
+
+/* Scene 02: Aligned cleanly into organized stack on right */
+#home[data-hero-scene="1"] .lh-doc--1 {
+  transform: translate3d(262px, 14px, 0) rotate(0deg);
+  border-color: var(--lh-edge-strong);
+}
+
+#home[data-hero-scene="1"] .lh-doc--2 {
+  transform: translate3d(-12px, 60px, 0) rotate(0deg);
+  border-color: var(--lh-edge-strong);
+}
+
+#home[data-hero-scene="1"] .lh-doc--3 {
+  transform: translate3d(266px, -68px, 0) rotate(0deg);
+  border-color: var(--lh-edge-strong);
+}
+
+/* Scene 03 & 04: Fold cleanly into the completed notebook */
+#home[data-hero-scene="2"] .lh-doc,
+#home[data-hero-scene="3"] .lh-doc {
+  opacity: 0;
+  transform: translate3d(180px, 40px, 0) scale(0.8);
+}
+
+/* Completed Miniature Study Notebook (Emerges in Scene 03 & shines in Scene 04) */
+.lh-notebook {
+  position: absolute;
+  right: 8px;
+  bottom: 42px;
+  width: 146px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--lh-surface);
+  border: 1px solid var(--lh-edge-strong);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition: opacity 480ms var(--lh-ease), transform 520ms var(--lh-ease);
+}
+
+[data-theme="light"] .lh-notebook {
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
+}
+
+#home[data-hero-scene="2"] .lh-notebook,
+#home[data-hero-scene="3"] .lh-notebook {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.lh-nb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--lh-ink);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--lh-edge);
+}
+
+.lh-nb-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--lh-ink);
+  color: #0b0b0e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="light"] .lh-nb-check {
+  color: #ffffff;
+}
+
+.lh-nb-row {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="light"] .lh-nb-row {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.lh-nb-row--1 { width: 80%; background: var(--lh-silver); opacity: 0.55; }
+.lh-nb-row--2 { width: 92%; }
+.lh-nb-row--3 { width: 64%; }
+
+/* Minimal Metallic Sparkles (Illuminate on Scene 04 — "Stay Lazy. Learn Smart.") */
+.lh-sparkle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 320ms var(--lh-ease), transform 320ms var(--lh-ease);
+  pointer-events: none;
+  z-index: 9;
+}
+
+.lh-sparkle::before,
+.lh-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--lh-silver);
+  border-radius: 2px;
+}
+
+.lh-sparkle::before { width: 2px; height: 100%; }
+.lh-sparkle::after { width: 100%; height: 2px; }
+
+.lh-sp--1 { top: 44px; right: 74px; }
+.lh-sp--2 { top: 86px; left: 78px; width: 9px; height: 9px; }
+.lh-sp--3 { bottom: 138px; right: 18px; width: 8px; height: 8px; }
+
+#home[data-hero-scene="3"] .lh-sparkle {
+  opacity: 0.95;
+  transform: scale(1.06);
+  animation: lhSparkleTwinkle 2s ease-in-out infinite;
+}
+
+@keyframes lhSparkleTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.84) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+
+/* Offscreen animation pause */
+#home.is-offscreen .lh-boo-body-group,
+#home.is-offscreen .lh-hand-l,
+#home.is-offscreen .lh-hand-r,
+#home.is-offscreen .lh-sparkle {
+  animation-play-state: paused !important;
+}
+
+/* ==================== RESPONSIVE: TABLET & MOBILE ==================== */
+@media (max-width: 959px) {
+  #home.story-hero {
+    padding: 92px 0 52px;
+    min-height: auto;
+  }
+
+  #home .story-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .lh-rot-phrase {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .lh-rotator {
+    height: 3.1rem;
+  }
+
+  .lh-stage {
+    height: 320px;
+    max-width: 360px;
+  }
+
+  .lh-boo-rig-wrap {
+    width: 236px;
+    height: 224px;
+  }
+
+  .lh-doc {
+    display: none;
+  }
+
+  .lh-notebook {
+    width: 126px;
+    right: 4px;
+    bottom: 30px;
+    padding: 10px 11px;
+  }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .lh-kicker,
+  .lh-title,
+  .lh-rotator,
+  .lh-desc,
+  .lh-actions,
+  .lh-scene-dots,
+  .lh-stage,
+  .lh-notebook {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lh-boo-body-group,
+  .lh-hand-l,
+  .lh-hand-r,
+  .lh-sparkle,
+  .lh-title-sweep {
+    animation: none !important;
+  }
+
+  .lh-doc,
+  .lh-title-sweep {
+    display: none !important;
+  }
+
+  .lh-copy-layer,
+  .lh-visual-layer,
+  .lh-boo-rig-wrap,
+  .lh-docs-layer,
+  .lh-pupils,
+  .lh-boo-head-group {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

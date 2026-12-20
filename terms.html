@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Terms of Service governing access to and use of Lazy Notes." />
+  <title>Terms of Service — Lazy Notes</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+  <link rel="stylesheet" href="css/atomic-theme.css?v=37" />
+</head>
+<body>
+  <div class="glass-ambient-bg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Back to Lazy Notes">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/images/lazy-notes-logo.png?v=3" alt="" width="34" height="34" /></span>
+        <span class="brand-text">
+          <span class="brand-name">Lazy Notes</span>
+          <span class="brand-sub">Stay Lazy, Learn Smart.</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="legal-theme-toggle" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="index.html" class="btn btn-sm btn-secondary">&larr; Back to App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container legal-container">
+      <article class="card legal-card">
+        <div class="legal-meta-bar">
+          <span class="tag-pill">Version 1.0</span>
+          <span class="meta-chip">Effective: December 6, 2026</span>
+        </div>
+        <h1 class="legal-title">Terms of Service</h1>
+        <p class="legal-lead">
+          <strong>Lazy Notes</strong> is an individual, non-commercial educational and portfolio project operated by <code>[OPERATOR_NAME]</code>.
+          By creating an account or using Lazy Notes, you agree to these Terms of Service. Please read them carefully alongside our
+          <a href="privacy.html">Privacy Policy</a> and <a href="ai-disclaimer.html">AI Disclaimer</a>.
+        </p>
+
+        <div class="legal-body">
+          <h2>1. Eligibility &amp; Account Registration</h2>
+          <p>
+            You must be at least <code>[MINIMUM_AGE]</code> years old (or the minimum age of digital consent in your jurisdiction) to create an account. You are responsible for maintaining the confidentiality of your login credentials and for all activity under your account.
+          </p>
+
+          <h2>2. Acceptable Use &amp; API Usage Limits</h2>
+          <p>Lazy Notes is provided as a personal educational study tool. To maintain fair access and protect third-party API quotas, automated usage limits apply (and may be adjusted over time):</p>
+          <ul>
+            <li>Note generation: up to 5 requests per hour and 15 requests per day per user, with 1 active generation at a time.</li>
+            <li>Maximum supported video duration: 120 minutes (2 hours) per video.</li>
+            <li>URL validation and saved-notes API calls are subject to per-minute rate limits.</li>
+          </ul>
+
+          <h2>3. Prohibited Activities &amp; Automated Abuse</h2>
+          <ul>
+            <li>Using bots, scrapers, scripts, or multiple accounts to bypass rate limits or flood backend endpoints.</li>
+            <li>Attempting to access another user's notes, encryption keys, or authentication sessions.</li>
+            <li>Submitting prompt-injection attacks, malicious payloads, or non-YouTube URLs designed to disrupt the service.</li>
+            <li>Reproducing, selling, or publicly redistributing copyrighted third-party content without authorization.</li>
+          </ul>
+
+          <h2>4. Copyright, Content Ownership &amp; Third-Party Services</h2>
+          <p>
+            Lazy Notes is an individual, non-commercial educational and portfolio project. We do not host YouTube videos or claim ownership over third-party content. All YouTube videos, audio tracks, visuals, thumbnails, and original captions belong solely to their respective creators and copyright owners. Lazy Notes software, branding, and UI design remain the property of <code>[OPERATOR_NAME]</code>.
+          </p>
+          <p>
+            Generated study notes are intended strictly for private, personal study assistance. Educational use does not automatically authorize copying, republishing, selling, or publicly redistributing copyrighted material. You are solely responsible for ensuring your use of generated notes and exported files complies with applicable copyright laws and the rights holder's terms. Lazy Notes integrates with third-party services (including Supabase, Google OAuth, Supadata, YouTube, and Google Gemini) and is not responsible for outages, quota changes, or policy changes by those providers.
+          </p>
+
+          <h2>5. AI-Generated Content Limitations</h2>
+          <p>
+            Study notes are generated automatically using artificial intelligence and may contain errors, omissions, or misinterpretations. Always verify critical information against the original video. See our <a href="ai-disclaimer.html">AI Disclaimer</a>.
+          </p>
+
+          <h2>6. Service Availability, Suspension &amp; Termination</h2>
+          <p>
+            Lazy Notes is provided on an "as is" and "as available" basis without warranties of uninterrupted availability. We reserve the right to suspend or terminate accounts that violate these Terms, abuse API quotas, or compromise platform security. You may delete your account at any time via <strong>Account Settings</strong>.
+          </p>
+
+          <h2>7. Changes to Terms &amp; Governing Law</h2>
+          <p>
+            We may update these Terms periodically. Continued use after updated Terms take effect constitutes acceptance. These Terms are governed by the laws of <code>[GOVERNING_JURISDICTION]</code>, without regard to conflict-of-law principles. Contact: <code>[CONTACT_EMAIL]</code>.
+          </p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span id="current-year">2026</span> Lazy Notes. All rights reserved.</p>
+      <nav class="footer-legal-nav" aria-label="Legal links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="ai-disclaimer.html">AI Disclaimer</a>
+        <a href="cookies.html">Cookies &amp; Storage</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="js/legal-theme.js"></script>
+</body>
+</html>
