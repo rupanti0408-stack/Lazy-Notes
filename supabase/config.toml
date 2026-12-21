@@ -11,7 +11,7 @@ port = 54321
 enabled = true
 policy = "per_worker"
 
-# Authorization Policy (Phase 3 — Supabase Auth Integrated):
+# Authorization Policy (Supabase Auth Integrated):
 # - `validate-url` is a lightweight public URL format helper protected by CORS,
 #   body-size caps, and per-IP rate limiting.
 # - `generate-notes` enforces strict server-side user access token verification
