@@ -506,8 +506,10 @@
         if (!input) return;
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
+        const label = show ? 'Hide password' : 'Show password';
         btn.setAttribute('aria-pressed', String(show));
-        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
       });
     });
 

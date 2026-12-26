@@ -24,9 +24,11 @@ import {
   type PersistentRateLimitStore
 } from '../_shared/rate-limit.ts';
 import {
+  DURATION_UNVERIFIED_MESSAGE,
   fetchVideoMetadata,
   fetchYouTubeTranscript,
   TranscriptServiceError,
+  VIDEO_TOO_LONG_GUEST_MESSAGE,
   VIDEO_TOO_LONG_USER_MESSAGE
 } from '../_shared/transcript.ts';
 import type { GenerateNotesResponse } from '../_shared/types.ts';
@@ -342,32 +344,43 @@ export async function handleGenerateNotesRequest(
       lang: preferredLang
     });
 
-    // 4. Enforce maximum supported video duration (default 120 minutes / 7,200s) before invoking Gemini.
-    // Never trust frontend-provided duration values; use server-derived transcript timing.
+    // 4. Enforce tiered maximum supported video duration server-side before invoking Gemini:
+    //    - Guest users: 120 minutes (7,200s)
+    //    - Authenticated users: 180 minutes (10,800s)
+    // Never trust frontend-provided duration values and never rely solely on character count.
+    // Fail closed with VIDEO_DURATION_UNAVAILABLE if reliable timing metadata is absent/invalid.
+    const effectiveMaxDurationSeconds = isGuestMode
+      ? limits.maxGuestVideoDurationSeconds
+      : limits.maxVideoDurationSeconds;
     const rawDuration = transcript.totalDurationSeconds;
     const durationInvalid =
-      typeof rawDuration !== 'number' || !Number.isFinite(rawDuration) || rawDuration < 0;
-    const unverifiedOversizedTranscript =
-      transcript.durationReliable === false && transcript.totalCharacters > 140_000;
+      typeof rawDuration !== 'number' || !Number.isFinite(rawDuration) || rawDuration <= 0;
 
-    if (
-      (!durationInvalid && rawDuration > limits.maxVideoDurationSeconds) ||
-      unverifiedOversizedTranscript
-    ) {
+    if (transcript.durationReliable === false || durationInvalid) {
       return errorResponse(
         req,
         422,
-        'VIDEO_TOO_LONG',
-        VIDEO_TOO_LONG_USER_MESSAGE,
+        'VIDEO_DURATION_UNAVAILABLE',
+        DURATION_UNVERIFIED_MESSAGE,
         false,
         {},
         quotaSnapshot ? { quota: quotaSnapshot } : {}
       );
     }
 
-    const safeDurationSeconds = durationInvalid
-      ? Math.max(1, Math.ceil((transcript.totalCharacters || 0) / 15))
-      : Math.max(1, Math.ceil(rawDuration));
+    if (rawDuration > effectiveMaxDurationSeconds) {
+      return errorResponse(
+        req,
+        422,
+        'VIDEO_TOO_LONG',
+        isGuestMode ? VIDEO_TOO_LONG_GUEST_MESSAGE : VIDEO_TOO_LONG_USER_MESSAGE,
+        false,
+        {},
+        quotaSnapshot ? { quota: quotaSnapshot } : {}
+      );
+    }
+
+    const safeDurationSeconds = Math.max(1, Math.ceil(rawDuration));
 
     // 5. Retrieve public metadata (title, channel, thumbnail)
     const metadata = await fetchMetadataImpl(

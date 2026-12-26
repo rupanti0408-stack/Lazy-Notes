@@ -1,0 +1,59 @@
+/* Lazy Notes landing page – mobile only */
+@media (max-width:959px) {
+  #how-it-works .hiw-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+  #how-it-works .hiw-story-col {gap:10px;min-width:0}
+  #how-it-works .hiw-title {font-size:clamp(21px,6.3vw,30px);margin-bottom:4px}
+  #how-it-works .hiw-eyebrow {font-size:clamp(9px,2.7vw,11px);margin-bottom:3px}
+  #how-it-works .hiw-subtitle {font-size:14px}
+  #how-it-works .hiw-story-card {padding:12px;gap:9px;min-height:0}
+  #how-it-works .hiw-card-body {gap:4px}
+  #how-it-works .hiw-panel-title {font-size:16px;line-height:1.25}
+  #how-it-works .hiw-panel-desc {line-height:1.4}
+  #how-it-works .hiw-step-pills {max-width:100%;gap:2px;padding:3px}
+  #how-it-works .hiw-pill-btn {justify-content:center;padding:7px clamp(6px,2.6vw,14px);gap:4px}
+  #how-it-works .hiw-stage {
+    --rise:clamp(34px,5.8svh,58px);
+    --boo:clamp(48px,15vw,74px);
+    height:calc(3 * var(--rise) + var(--boo) + 78px);
+    padding:0 5px 16px calc(var(--boo) + 3px);
+  }
+  #how-it-works .hiw-foundation {bottom:16px}
+  #how-it-works .hiw-base-anchor {left:3px;bottom:16px;width:var(--boo)}
+  #how-it-works .hiw-boo-actor {width:var(--boo);height:calc(var(--boo) + 4px)}
+  #how-it-works .hiw-block-front {padding:5px 3px;align-items:center}
+  #how-it-works .hiw-block--1 .hiw-block-front {--block-h:calc(15px + var(--rise))}
+  #how-it-works .hiw-block--2 .hiw-block-front {--block-h:calc(15px + 2 * var(--rise))}
+  #how-it-works .hiw-block--3 .hiw-block-front {--block-h:calc(15px + 3 * var(--rise))}
+  #how-it-works .hiw-engrave-num {font-size:16px;line-height:1.1}
+  #how-it-works .hiw-engrave-label {font-size:clamp(8px,2.2vw,10px);letter-spacing:.03em}
+  #site-footer .ef-headline {font-size:clamp(26px,8.6vw,44px);line-height:1.15;text-wrap:balance}
+  #site-footer .ef-phrase {display:block;white-space:nowrap}
+  #site-footer .ef-wordmark-stage {padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));width:100%}
+  #site-footer .ef-wordmark {font-size:14vw;line-height:1.2;padding:0;mask-image:linear-gradient(#000 20%,#0006 100%)}
+}
+@media (max-width:959px) and (prefers-reduced-motion:no-preference) {
+  #how-it-works .hiw-sticky-stage {top:80px;min-height:calc(100svh - 80px);padding:8px 0}
+  #how-it-works .hiw-cards-stack {display:grid;height:auto;padding-top:24px;margin:0}
+  #how-it-works .hiw-story-card {position:relative;grid-area:1/1;top:auto;min-width:0}
+  #site-footer .ef-wordmark-stage.await-mark .ef-wordmark {opacity:0;transform:translateY(12px);transition:none}
+  #site-footer .ef-wordmark {transition:opacity .6s ease,transform .65s var(--ef-ease)}
+}
+@media (max-width:359px) {
+  #how-it-works .hiw-card-icon {display:none}
+}
+@media (min-width:600px) and (max-width:959px) and (max-height:560px) {
+  #how-it-works .hiw-layout {grid-template-columns:1fr 1fr}
+  #how-it-works .hiw-stage {--boo:46px;--rise:32px}
+  #how-it-works .hiw-card-icon {display:none}
+  #how-it-works .hiw-pill-btn {padding-inline:5px}
+}
+@media (max-width:959px) {
+  #how-it-works .hiw-summit-tag {margin-top:0;gap:6px}
+  #how-it-works .hiw-finale-text {font-size:13px}
+  #how-it-works .hiw-mobile-intro {padding-block:20px 4px}
+}
+@media (max-height:620px) and (max-width:959px) {
+  #how-it-works .hiw-stage {--rise:30px;--boo:46px;height:202px}
+  #how-it-works .hiw-layout {gap:6px}
+  #how-it-works .hiw-story-card {padding-block:9px}
+}

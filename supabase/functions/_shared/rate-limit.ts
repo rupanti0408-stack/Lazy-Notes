@@ -299,8 +299,11 @@ export type GenerationQuotaDecision =
       message: string;
     };
 
-export const DEFAULT_MAX_VIDEO_DURATION_MINUTES = 120;
-export const DEFAULT_MAX_VIDEO_DURATION_SECONDS = DEFAULT_MAX_VIDEO_DURATION_MINUTES * 60; // 7200
+export const DEFAULT_MAX_GUEST_VIDEO_DURATION_MINUTES = 120;
+export const DEFAULT_MAX_GUEST_VIDEO_DURATION_SECONDS =
+  DEFAULT_MAX_GUEST_VIDEO_DURATION_MINUTES * 60; // 7200
+export const DEFAULT_MAX_VIDEO_DURATION_MINUTES = 180;
+export const DEFAULT_MAX_VIDEO_DURATION_SECONDS = DEFAULT_MAX_VIDEO_DURATION_MINUTES * 60; // 10800
 
 export function getGenerationLimits(getEnv?: (name: string) => string | undefined) {
   return {
@@ -308,6 +311,11 @@ export function getGenerationLimits(getEnv?: (name: string) => string | undefine
     dailyLimit: readPositiveIntEnv('RL_GENERATE_DAILY', 15, getEnv),
     globalDailyLimit: readPositiveIntEnv('RL_GENERATE_GLOBAL_DAILY', 60, getEnv),
     lockTtlSeconds: readPositiveIntEnv('RL_GENERATE_LOCK_TTL_SEC', 150, getEnv),
+    maxGuestVideoDurationSeconds: readPositiveIntEnv(
+      'MAX_GUEST_VIDEO_DURATION_SECONDS',
+      DEFAULT_MAX_GUEST_VIDEO_DURATION_SECONDS,
+      getEnv
+    ),
     maxVideoDurationSeconds: readPositiveIntEnv(
       'MAX_VIDEO_DURATION_SECONDS',
       DEFAULT_MAX_VIDEO_DURATION_SECONDS,

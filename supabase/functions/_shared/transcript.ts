@@ -40,9 +40,13 @@ interface SupadataResponse {
   message?: string;
 }
 
-export const MAX_TRANSCRIPT_CHARS = 300_000; // Covers dense 120-min lectures safely within 256MB worker memory
+export const MAX_TRANSCRIPT_CHARS = 300_000; // Covers dense 180-min lectures safely within 256MB worker memory
+export const VIDEO_TOO_LONG_GUEST_MESSAGE =
+  'This video is a little too long for guest mode! Please choose a video under or equal to 2 hours, or sign in for up to 3 hours.';
 export const VIDEO_TOO_LONG_USER_MESSAGE =
-  'This video is a little too long! Please choose a video under or equal to 2 hours.';
+  'This video is a little too long! Please choose a video under or equal to 3 hours.';
+export const DURATION_UNVERIFIED_MESSAGE =
+  "We couldn't verify this video's duration from its metadata. Please try a shorter lecture or one with reliable caption timing.";
 
 /**
  * Cleans raw caption text: decodes HTML entities, removes control characters,

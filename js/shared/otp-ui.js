@@ -195,9 +195,12 @@
       const groupB = document.createElement('div');
       groupB.className = 'ln-otp-group';
 
+      const idPrefix = (groupsWrap.id || containerEl.id || 'ln-otp').replace(/[^a-zA-Z0-9_-]/g, '-');
       for (let i = 0; i < otpLength; i++) {
         const inp = document.createElement('input');
         inp.type = 'text';
+        inp.id = `${idPrefix}-digit-${i + 1}`;
+        inp.name = `${idPrefix}-digit-${i + 1}`;
         inp.className = 'ln-otp-digit';
         inp.inputMode = 'numeric';
         inp.pattern = '[0-9]*';

@@ -78,8 +78,10 @@
         if (!input) return;
         const showing = input.type === 'text';
         input.type = showing ? 'password' : 'text';
+        const label = showing ? 'Show password' : 'Hide password';
         btn.setAttribute('aria-pressed', String(!showing));
-        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
       });
     });
   }

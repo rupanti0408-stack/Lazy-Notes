@@ -67,6 +67,7 @@
             <strong>AI Processing vs. Stored Notes:</strong> During note generation, the extracted YouTube transcript and video metadata are transmitted over TLS and processed in plaintext by our Supabase Edge Function and the Google Gemini API so the AI model can generate structured study notes. Encryption applies when your notes are persisted to our database.
           </p>
 
+          <p><strong>Ask Lazy Boo.</strong> When you send a question, Gemini processes the question, any selected passage, the previous conversation turn and relevant decrypted note excerpts or captions. Optional caption search requests the video transcript through Supadata. Chat is held in page memory and is not saved to your notebook. Provider policies apply. Usage counters are recorded for rate limiting.</p>
           <h2>3. Third-Party Service Providers</h2>
           <p>Lazy Notes relies on the following third-party providers to deliver core functionality. Their handling and retention of data are governed by their respective terms and privacy policies:</p>
           <table class="legal-table">

@@ -144,12 +144,37 @@
     return Boolean(state.currentBundle && !state.activeSavedNoteId);
   }
 
-  window.addEventListener('beforeunload', (e) => {
-    if (hasUnsavedNotes()) {
-      e.preventDefault();
-      e.returnValue = '';
+  function getNavigationGuardState() {
+    if (state.isProcessing) {
+      return {
+        mode: 'generating',
+        title: 'Leaving already?',
+        description: 'Your notes are still being generated. Leaving this page may interrupt the process.',
+        stayLabel: 'Stay here',
+        leaveLabel: 'Leave anyway'
+      };
     }
-  });
+    if (hasUnsavedNotes()) {
+      return {
+        mode: 'unsaved',
+        title: 'Unsaved study notes',
+        description: 'You have generated notes that haven’t been saved to My Notes yet. Leaving this page may lose them.',
+        stayLabel: 'Stay here',
+        leaveLabel: 'Leave anyway'
+      };
+    }
+    return null;
+  }
+
+  function syncNavGuard() {
+    if (window.LazyNotesNavGuard && typeof window.LazyNotesNavGuard.syncBeforeUnload === 'function') {
+      window.LazyNotesNavGuard.syncBeforeUnload();
+    }
+  }
+
+  if (window.LazyNotesNavGuard && typeof window.LazyNotesNavGuard.register === 'function') {
+    window.LazyNotesNavGuard.register(getNavigationGuardState);
+  }
 
   function getInitials(name, email) {
     const src = (name || email || 'LN').trim();
@@ -903,7 +928,29 @@
     });
   }
 
+  let closeBoo
+  function syncBoo(saved) {
+    closeBoo?.()
+    closeBoo = null
+    const root = document.getElementById('boo-launch')
+    if (!root || !dom.notebookSurface || !window.mountLazyBoo) return
+    if (!saved || !UUID_RE.test(state.activeSavedNoteId || '')) return
+    closeBoo = window.mountLazyBoo({
+      root, notebook: dom.notebookSurface, noteId: state.activeSavedNoteId,
+      seek(seconds) {
+        const ts = window.LazyNotesTimestamps.normalizeTimestampEntry({startSeconds:seconds}, state.currentBundle.meta)
+        setActiveTab('timestamps')
+        mountOrSeekInlinePlayer(ts.startSeconds, ts.formattedTime, ts.youtubeUrl)
+      }
+    })
+  }
+  window.addEventListener('pagehide', () => closeBoo?.())
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncBoo(Boolean(state.activeSavedNoteId))
+  })
+
   function updateSaveButtonState(saved) {
+    syncBoo(saved)
     if (!dom.saveNoteBtn) return;
     dom.saveNoteBtn.textContent = saved ? '\u2713 Saved' : 'Save Note';
     dom.saveNoteBtn.classList.toggle('is-saved-badge', saved);
@@ -927,6 +974,7 @@
     state.currentBundle = bundle;
     state.activeSavedNoteId = savedMeta && savedMeta.id ? savedMeta.id : null;
     state.activeSavedFavourite = Boolean(savedMeta && savedMeta.isFavourite);
+    syncNavGuard();
 
     if (dom.workspaceBackDashBtn) dom.workspaceBackDashBtn.hidden = !state.activeSavedNoteId;
     updateSaveButtonState(Boolean(state.activeSavedNoteId));
@@ -1026,8 +1074,9 @@
           ].filter(Boolean);
           copyPlainText(lines.join('\n'), chapterCopyBtn);
         });
-        summary.append(numBadge, titleSpan, chapterCopyBtn);
+        summary.append(numBadge, titleSpan);
         details.appendChild(summary);
+        details.appendChild(chapterCopyBtn);
 
         const body = document.createElement('div');
         body.className = 'topic-accordion-body nb-chapter-body';
@@ -1342,6 +1391,7 @@
 
     state.lastSubmittedUrl = precheck.canonicalUrl;
     state.isProcessing = true;
+    syncNavGuard();
     const reqId = ++state.activeRequestId;
 
     if (dom.generateBtn) dom.generateBtn.disabled = true;
@@ -1368,7 +1418,7 @@
         "Listening so you don't have to — building structured study notes."
       );
 
-      // Provide meaningful progress feedback for longer lectures (up to 2 hours)
+      // Provide meaningful progress feedback for longer lectures (up to 3 hours)
       clearProgressTimers();
       startProgressTicker();
       state.progressTimers.push(
@@ -1431,7 +1481,7 @@
       if (isUrlProblem) {
         const displayMsg =
           errCode === 'VIDEO_TOO_LONG'
-            ? 'This video is a little too long! Please choose a video under or equal to 2 hours.'
+            ? (err && err.message) || 'This video is a little too long! Please choose a video under or equal to 3 hours.'
             : friendlyMessage;
         showUrlError(displayMsg, false);
         if (errCode === 'VIDEO_TOO_LONG' && typeof window.LazyNotesShowToast === 'function') {
@@ -1457,6 +1507,7 @@
     } finally {
       if (reqId === state.activeRequestId) {
         state.isProcessing = false;
+        syncNavGuard();
         if (dom.generateBtn && !state.retryCountdownTimer) {
           dom.generateBtn.disabled = false;
         }
@@ -1475,6 +1526,7 @@
       });
       state.activeSavedNoteId = res && res.note && res.note.id ? res.note.id : 'saved';
       state.activeSavedFavourite = false;
+      syncNavGuard();
       updateSaveButtonState(true);
       updateFavButtonState();
       if (dom.workspaceBackDashBtn) dom.workspaceBackDashBtn.hidden = false;
@@ -1633,6 +1685,7 @@
       dom.cancelProcessingBtn.addEventListener('click', () => {
         state.activeRequestId += 1;
         state.isProcessing = false;
+        syncNavGuard();
         stopProcessingUI();
         if (dom.generateBtn && !state.retryCountdownTimer) dom.generateBtn.disabled = false;
         showToast('Note generation cancelled.');
@@ -1723,13 +1776,23 @@
     }
 
     if (dom.newVideoBtn) {
-      dom.newVideoBtn.addEventListener('click', () => {
-        if (hasUnsavedNotes() && !window.confirm('You have unsaved notes. Discard them and start a new video?')) {
-          return;
+      dom.newVideoBtn.addEventListener('click', async () => {
+        if (hasUnsavedNotes()) {
+          if (window.LazyNotesNavGuard && typeof window.LazyNotesNavGuard.confirm === 'function') {
+            const discard = await window.LazyNotesNavGuard.confirm({
+              title: 'Discard unsaved notes?',
+              description: 'You have generated notes that haven’t been saved to My Notes yet. Starting a new video will discard them.',
+              stayLabel: 'Stay here',
+              leaveLabel: 'Discard & continue'
+            });
+            if (!discard) return;
+          }
         }
         resetInlinePlayer(null);
+        syncBoo(false)
         state.currentBundle = null;
         state.activeSavedNoteId = null;
+        syncNavGuard();
         toggleFocusMode(false);
         if (dom.outputSection) dom.outputSection.hidden = true;
         if (dom.triStage) dom.triStage.classList.remove('has-notes');

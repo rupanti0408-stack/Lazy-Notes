@@ -222,12 +222,14 @@ test('2. Concurrent generation lock blocks duplicate simultaneous request (429) 
   assert.equal(locks.has('user-conc-a'), false, 'Lock must be released in finally block');
 });
 
-test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 VIDEO_TOO_LONG) before Gemini; unavailable metadata & large transcripts handled; DB outage fails closed (503)', async () => {
-  const EXPECTED_MSG =
-    'This video is a little too long! Please choose a video under or equal to 2 hours.';
+test('3. Tiered duration limits: Guest <= 120m (7200s), Auth <= 180m (10800s); unverified metadata returns accurate error; DB outage fails closed (503)', async () => {
+  const EXPECTED_AUTH_MSG =
+    'This video is a little too long! Please choose a video under or equal to 3 hours.';
+  const EXPECTED_GUEST_MSG =
+    'This video is a little too long for guest mode! Please choose a video under or equal to 2 hours, or sign in for up to 3 hours.';
 
-  // 3a. Allowed durations: 10m, 60m, 90m, 100m, 119m, and exact 120m (7200s)
-  for (const [idx, seconds] of [600, 3600, 5400, 6000, 7140, 7200].entries()) {
+  // 3a. Authenticated allowed durations: 120m, 120m+1s, 150m, 179m, and exact 180m (10800s)
+  for (const [idx, seconds] of [7200, 7201, 9000, 10740, 10800].entries()) {
     const { store } = createMockPersistentRateLimitStore();
     const res = await handleGenerateNotesRequest(
       new Request('http://localhost/generate-notes', {
@@ -255,10 +257,10 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
         })
       }
     );
-    assert.equal(res.status, 200, `Expected ${seconds}s video to be allowed`);
+    assert.equal(res.status, 200, `Expected authenticated ${seconds}s video to be allowed`);
   }
 
-  // 3b. Guest user at exact 120m (7200s) succeeds
+  // 3b. Guest user at exact 120m (7200s) succeeds; 120m + 1s (7201s) is rejected BEFORE Gemini
   {
     const { store } = createMockPersistentRateLimitStore();
     const guest120Res = await handleGenerateNotesRequest(
@@ -284,10 +286,38 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
       }
     );
     assert.equal(guest120Res.status, 200, 'Guest user must be allowed exact 120-min video');
+
+    let guestGeminiCalled = false;
+    const { store: guestOverStore } = createMockPersistentRateLimitStore();
+    const guestOverRes = await handleGenerateNotesRequest(
+      new Request('http://localhost/generate-notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.78' },
+        body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=8hly31xKli0', guestMode: true })
+      }),
+      {
+        rateLimitStore: guestOverStore,
+        fetchTranscript: async () => ({
+          ...MOCK_TRANSCRIPT,
+          totalDurationSeconds: 7201,
+          durationReliable: true
+        }),
+        fetchMetadata: async () => MOCK_META,
+        generateNotes: async () => {
+          guestGeminiCalled = true;
+          return { notes: MOCK_NOTES, chunkCount: 1, modelUsed: 'test', fallbackUsed: false };
+        }
+      }
+    );
+    assert.equal(guestOverRes.status, 422, 'Guest 120m+1s must be rejected');
+    const guestOverBody = await guestOverRes.json();
+    assert.equal(guestOverBody.code, 'VIDEO_TOO_LONG');
+    assert.equal(guestOverBody.error, EXPECTED_GUEST_MSG);
+    assert.equal(guestGeminiCalled, false);
   }
 
-  // 3c. 120m + 1s (7201s) and 121m (7260s) are rejected BEFORE calling Gemini, ignoring forged frontend duration
-  for (const overSeconds of [7201, 7260]) {
+  // 3c. Authenticated 180m + 1s (10801s) rejected BEFORE calling Gemini, ignoring forged frontend duration
+  {
     const { store } = createMockPersistentRateLimitStore();
     let geminiCalled = false;
     const longRes = await handleGenerateNotesRequest(
@@ -302,12 +332,12 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
       {
         verifyUser: async () => ({
           authenticated: true as const,
-          user: { id: `user-dur-${overSeconds}`, email: 'dur@example.com' }
+          user: { id: 'user-dur-10801', email: 'dur@example.com' }
         }),
         rateLimitStore: store,
         fetchTranscript: async () => ({
           ...MOCK_TRANSCRIPT,
-          totalDurationSeconds: overSeconds,
+          totalDurationSeconds: 10801,
           durationReliable: true
         }),
         fetchMetadata: async () => MOCK_META,
@@ -317,47 +347,24 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
         }
       }
     );
-    assert.equal(longRes.status, 422, `${overSeconds}s must be rejected`);
+    assert.equal(longRes.status, 422, '10801s must be rejected');
     const longBody = await longRes.json();
     assert.equal(longBody.code, 'VIDEO_TOO_LONG');
-    assert.equal(longBody.error, EXPECTED_MSG);
-    assert.equal(geminiCalled, false, 'Gemini must not be invoked for videos > 120 minutes');
+    assert.equal(longBody.error, EXPECTED_AUTH_MSG);
+    assert.equal(geminiCalled, false, 'Gemini must not be invoked for videos > 180 minutes');
   }
 
-  // 3d. Unavailable duration metadata: normal transcript succeeds; oversized unverified transcript is rejected
-  {
+  // 3d. Unavailable or invalid duration metadata MUST fail closed with 422 VIDEO_DURATION_UNAVAILABLE before Gemini
+  for (const [idx, badCase] of [
+    { label: 'normal transcript, unreliable flag', totalDurationSeconds: 120, totalCharacters: 1800, durationReliable: false },
+    { label: 'oversized transcript, unreliable flag', totalDurationSeconds: 5000, totalCharacters: 265_000, durationReliable: false },
+    { label: 'zero duration', totalDurationSeconds: 0, totalCharacters: 1800, durationReliable: true },
+    { label: 'negative duration', totalDurationSeconds: -10, totalCharacters: 1800, durationReliable: true },
+    { label: 'NaN duration', totalDurationSeconds: Number.NaN, totalCharacters: 1800, durationReliable: true }
+  ].entries()) {
     const { store } = createMockPersistentRateLimitStore();
-    const okUnreliable = await handleGenerateNotesRequest(
-      new Request('http://localhost/generate-notes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer jwt' },
-        body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=8hly31xKli0' })
-      }),
-      {
-        verifyUser: async () => ({
-          authenticated: true as const,
-          user: { id: 'user-dur-unrel-1', email: 'dur@example.com' }
-        }),
-        rateLimitStore: store,
-        fetchTranscript: async () => ({
-          ...MOCK_TRANSCRIPT,
-          totalDurationSeconds: 120,
-          totalCharacters: 1800,
-          durationReliable: false
-        }),
-        fetchMetadata: async (_id, _url, dur) => ({ ...MOCK_META, durationSeconds: dur }),
-        generateNotes: async () => ({
-          notes: MOCK_NOTES,
-          chunkCount: 1,
-          modelUsed: 'test',
-          fallbackUsed: false
-        })
-      }
-    );
-    assert.equal(okUnreliable.status, 200);
-
     let geminiCalledUnverified = false;
-    const hugeUnreliable = await handleGenerateNotesRequest(
+    const res = await handleGenerateNotesRequest(
       new Request('http://localhost/generate-notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer jwt' },
@@ -366,14 +373,14 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
       {
         verifyUser: async () => ({
           authenticated: true as const,
-          user: { id: 'user-dur-unrel-2', email: 'dur@example.com' }
+          user: { id: `user-dur-unrel-${idx}`, email: 'dur@example.com' }
         }),
         rateLimitStore: store,
         fetchTranscript: async () => ({
           ...MOCK_TRANSCRIPT,
-          totalDurationSeconds: 5000,
-          totalCharacters: 185_000,
-          durationReliable: false
+          totalDurationSeconds: badCase.totalDurationSeconds,
+          totalCharacters: badCase.totalCharacters,
+          durationReliable: badCase.durationReliable
         }),
         fetchMetadata: async () => MOCK_META,
         generateNotes: async () => {
@@ -382,9 +389,10 @@ test('3. Videos up to 120 min (7200s) succeed; 120m+1s (7201s) is rejected (422 
         }
       }
     );
-    assert.equal(hugeUnreliable.status, 422);
-    assert.equal((await hugeUnreliable.json()).code, 'VIDEO_TOO_LONG');
-    assert.equal(geminiCalledUnverified, false);
+    assert.equal(res.status, 422, `${badCase.label} must return 422`);
+    const body = await res.json();
+    assert.equal(body.code, 'VIDEO_DURATION_UNAVAILABLE', `${badCase.label} must return VIDEO_DURATION_UNAVAILABLE`);
+    assert.equal(geminiCalledUnverified, false, `${badCase.label} must never call Gemini`);
   }
 
   // 3e. Unusually large 120-min transcript: boundary-aware chunking covers 100% of segments & timestamps

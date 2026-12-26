@@ -140,6 +140,7 @@ interface CallGeminiOptions {
   attemptTimeoutMs: number;
   maxRetries: number;
   deadlineMs: number;
+  maxOutputTokens?: number;
   enableModelDiscovery: boolean;
   fetchImpl: typeof fetch;
   sleepImpl: (ms: number) => Promise<void>;
@@ -353,7 +354,7 @@ async function executeSingleModelAttempt(
         generationConfig: {
           temperature: 0.2,
           topP: 0.9,
-          maxOutputTokens: 8192,
+          maxOutputTokens: options.maxOutputTokens ?? 8192,
           responseMimeType: 'application/json',
           responseSchema: options.responseSchema,
           ...(includeThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {})
@@ -755,6 +756,9 @@ export async function generateStructuredNotes(
       chunkResults.push(...settled);
     }
 
+    // Use a larger output budget for multi-chunk Reduce synthesis (3+ chunks / up to 3-hr lectures)
+    // to prevent mid-JSON truncation while preserving full coverage through the final topics.
+    const reduceMaxOutputTokens = chunks.length >= 3 ? 16_384 : 8_192;
     finalResult = await callGeminiWithResilience({
       apiKey: apiKey.trim(),
       primaryModel,
@@ -764,6 +768,7 @@ export async function generateStructuredNotes(
       attemptTimeoutMs: Math.min(attemptTimeoutMs, 25_000),
       maxRetries: Math.min(maxRetries, 2),
       deadlineMs,
+      maxOutputTokens: reduceMaxOutputTokens,
       enableModelDiscovery,
       fetchImpl,
       sleepImpl,

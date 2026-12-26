@@ -31,7 +31,7 @@ Students routinely spend hours pausing, rewinding, and transcribing long video l
 
 ## Key Features
 
-- **Lecture-to-Notebook Generation:** Converts public YouTube lectures (up to **120 minutes / 7,200 seconds**) into structured topics, summaries, bullets, formulas, examples, callouts, and key takeaways.
+- **Lecture-to-Notebook Generation:** Converts public YouTube lectures (up to **120 minutes / 2 hours** for guest users and **180 minutes / 3 hours** for signed-in users) into structured topics, summaries, bullets, formulas, examples, callouts, and key takeaways.
 - **Grounded Clickable Timestamps:** Maps timestamps deterministically to real transcript segments (`segmentIndex`) rather than trusting model-invented timestamps.
 - **Interactive Study Notebook:** Responsive split-panel reader with embedded YouTube player, dark/light theme support, favourites, pinning, editing, and subject folders.
 - **High-Resolution PDF Export with MathJax:** Client-side PDF generation powered by locally bundled **jsPDF 4.2.1** and **MathJax 3.2.2** SVG output, supporting nested fractions, roots, matrices, integrals, summations, Greek symbols, chemical subscripts, and preferred `cosec` notation.

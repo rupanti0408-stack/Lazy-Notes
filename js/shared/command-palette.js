@@ -8,6 +8,14 @@
 (() => {
   'use strict';
 
+  function navigateSafely(url) {
+    if (window.LazyNotesNavGuard && typeof window.LazyNotesNavGuard.navigate === 'function') {
+      window.LazyNotesNavGuard.navigate(url);
+    } else {
+      window.location.href = url;
+    }
+  }
+
   const BASE_COMMANDS = [
     {
       id: 'generate',
@@ -15,7 +23,7 @@
       keywords: 'new youtube video create notes',
       shortcut: 'G',
       run: () => {
-        window.location.href = 'generate.html';
+        navigateSafely('generate.html');
       }
     },
     {
@@ -24,7 +32,7 @@
       keywords: 'home overview stats quota',
       shortcut: 'D',
       run: () => {
-        window.location.href = 'dashboard.html';
+        navigateSafely('dashboard.html');
       }
     },
     {
@@ -33,7 +41,7 @@
       keywords: 'saved library folders search',
       shortcut: 'N',
       run: () => {
-        window.location.href = 'my-notes.html';
+        navigateSafely('my-notes.html');
       }
     },
     {
@@ -42,7 +50,7 @@
       keywords: 'starred bookmarks favourites',
       shortcut: 'F',
       run: () => {
-        window.location.href = 'favourites.html';
+        navigateSafely('favourites.html');
       }
     },
     {
@@ -51,7 +59,7 @@
       keywords: 'profile password export account security',
       shortcut: 'S',
       run: () => {
-        window.location.href = 'settings.html';
+        navigateSafely('settings.html');
       }
     },
     {
@@ -189,7 +197,7 @@
         keywords: q,
         shortcut: '↵',
         run: () => {
-          window.location.href = `my-notes.html?q=${encodeURIComponent(rawQuery.trim())}`;
+          navigateSafely(`my-notes.html?q=${encodeURIComponent(rawQuery.trim())}`);
         }
       });
     }

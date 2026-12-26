@@ -249,6 +249,10 @@
       link.setAttribute('href', isAuthenticated ? 'generate.html' : '#try-free');
     });
 
+    document.querySelectorAll('.hero-cta-1').forEach((link) => {
+      link.setAttribute('href', isAuthenticated ? 'generate.html' : '#try-free');
+    });
+
     if (heroLoginBtn) {
       if (isAuthenticated) {
         heroLoginBtn.setAttribute('href', 'my-notes.html');
@@ -480,13 +484,13 @@
     const validCheck = document.getElementById('fj-url-valid-check');
 
     const WS_STATES = {
-      idle: { img: 'assets/images/boo-thumbs-up.png', text: 'Got a lecture? Hand it over!' },
-      focus: { img: 'assets/images/boo-thumbs-up.png', text: "I'm listening!" },
-      valid: { img: 'assets/images/boo-thumbs-up.png', text: "Let's turn this into notes!" },
-      working: { img: 'assets/images/hero-ghost-mascot.png', text: 'Working on your notes...' },
-      success: { img: 'assets/images/ghost-workflow.png', text: 'Less watching, more learning!' },
-      error: { img: 'assets/images/boo-confused.png', text: "Hmm, let's check that link." },
-      quota: { img: 'assets/images/ghost-about.png', text: 'Ready for your own study space?' }
+      idle: { img: 'assets/images/boo-thumbs-up.png', alt: 'Lazy Boo giving a thumbs-up, ready for a YouTube link', text: 'Got a lecture? Hand it over!' },
+      focus: { img: 'assets/images/boo-thumbs-up.png', alt: 'Lazy Boo listening attentively for your YouTube link', text: "I'm listening!" },
+      valid: { img: 'assets/images/boo-thumbs-up.png', alt: 'Lazy Boo giving a thumbs-up for a valid link', text: "Let's turn this into notes!" },
+      working: { img: 'assets/images/hero-ghost-mascot.png', alt: 'Lazy Boo working on your study notes', text: 'Working on your notes...' },
+      success: { img: 'assets/images/ghost-workflow.png', alt: 'Happy Lazy Boo celebrating your finished notebook', text: 'Less watching, more learning!' },
+      error: { img: 'assets/images/boo-confused.png', alt: 'Confused Lazy Boo asking you to check the link', text: "Hmm, let's check that link." },
+      quota: { img: 'assets/images/ghost-about.png', alt: 'Lazy Boo inviting you to create your free study account', text: 'Ready for your own study space?' }
     };
 
     function setWorkstationState(state) {
@@ -494,8 +498,11 @@
       const cfg = WS_STATES[state] || WS_STATES.idle;
       wsSection.setAttribute('data-ws-state', state);
       if (wsSpeech) wsSpeech.textContent = cfg.text;
-      if (wsBooImg && wsBooImg.getAttribute('src') !== cfg.img) {
-        wsBooImg.setAttribute('src', cfg.img);
+      if (wsBooImg) {
+        if (wsBooImg.getAttribute('src') !== cfg.img) {
+          wsBooImg.setAttribute('src', cfg.img);
+        }
+        if (cfg.alt) wsBooImg.setAttribute('alt', cfg.alt);
       }
       if (validCheck) {
         validCheck.classList.toggle('is-valid', state === 'valid' || state === 'working' || state === 'success');
@@ -601,7 +608,7 @@
         }
         const isTooLong = err && err.code === 'VIDEO_TOO_LONG';
         const msg = isTooLong
-          ? 'This video is a little too long! Please choose a video under or equal to 2 hours.'
+          ? (err && err.message) || 'This video is a little too long for guest mode! Please choose a video under or equal to 2 hours, or sign in for up to 3 hours.'
           : err && typeof err.message === 'string' && err.message.trim()
             ? err.message.trim()
             : 'Could not generate study notes right now. Please try again in a moment.';

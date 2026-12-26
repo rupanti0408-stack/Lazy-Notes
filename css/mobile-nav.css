@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Lazy Notes — Mobile / Tablet Glassmorphism Navigation (<= 768px)
+   + Accessible Soft-Red Guest Error Contrast (Dark & Light Mode)
+   ========================================================================== */
+
+/* Keep desktop floating navbar cleanly centered with zero right-edge clipping */
+.floating-navbar {
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+
+.floating-navbar .brand-name {
+  white-space: nowrap;
+}
+
+/* Hamburger toggle — hidden on desktop, crisp on tablet & mobile */
+.ln-mobile-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary, #f4f4f5);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.ln-mobile-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.ln-mobile-toggle:active {
+  transform: scale(0.94);
+}
+
+.ln-mobile-toggle:focus-visible {
+  outline: 2px solid var(--text-primary, #f4f4f5);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] .ln-mobile-toggle {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.05);
+  color: #0f172a;
+}
+
+[data-theme="light"] .ln-mobile-toggle:hover {
+  background: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 23, 42, 0.24);
+}
+
+.ln-mobile-toggle .ln-ico-close {
+  display: none;
+}
+
+.ln-mobile-toggle[aria-expanded="true"] .ln-ico-menu {
+  display: none;
+}
+
+.ln-mobile-toggle[aria-expanded="true"] .ln-ico-close {
+  display: block;
+}
+
+/* Slide-down glass panel */
+.ln-mobile-drawer {
+  display: none;
+  margin: 0.5rem auto 0;
+  width: min(calc(100% - 24px), 720px);
+  padding: 0.75rem;
+  border-radius: 18px;
+  background: rgba(20, 22, 26, 0.88);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-origin: top center;
+}
+
+[data-theme="light"] .ln-mobile-drawer {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
+}
+
+.ln-mobile-drawer.is-open {
+  display: block;
+  animation: lnMobileNavIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lnMobileNavIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Instant Navbar Jump + Smooth Fade-In Arrival */
+.ln-section-fade-in {
+  animation: lnSectionFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lnSectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-section-fade-in {
+    animation: none !important;
+  }
+}
+
+.ln-mobile-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ln-mobile-links a {
+  display: block;
+  padding: 0.68rem 0.9rem;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: rgba(244, 244, 245, 0.88);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.ln-mobile-links a:hover,
+.ln-mobile-links a:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  outline: none;
+}
+
+[data-theme="light"] .ln-mobile-links a {
+  color: #1e293b;
+}
+
+[data-theme="light"] .ln-mobile-links a:hover,
+[data-theme="light"] .ln-mobile-links a:focus-visible {
+  background: rgba(15, 23, 42, 0.06);
+  color: #09090b;
+}
+
+.ln-mobile-divider {
+  height: 1px;
+  margin: 0.6rem 0.25rem;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .ln-mobile-divider {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.ln-mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ln-mobile-actions .btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .ln-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .floating-navbar {
+    gap: 0.5rem;
+    padding-left: 0.85rem;
+    padding-right: 0.65rem;
+  }
+
+  .floating-navbar .header-actions {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .floating-navbar .brand {
+    gap: 0.45rem;
+  }
+
+  .floating-navbar .brand-name {
+    font-size: 0.96rem;
+  }
+
+  .ln-mobile-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (min-width: 769px) {
+  .ln-mobile-drawer {
+    display: none !important;
+  }
+}
+
+/* Accessible soft-red error feedback on Guest Free Note section */
+#try-free .input-error,
+#guest-url-error {
+  color: #fca5a5 !important;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-theme="light"] #try-free .input-error,
+[data-theme="light"] #guest-url-error {
+  color: #b91c1c !important;
+  background: rgba(254, 242, 242, 0.92);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-mobile-drawer.is-open {
+    animation: none !important;
+  }
+}

@@ -34,3 +34,7 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = false
+
+# Verifies the user inside the handler before loading a saved note.
+[functions.ask-lazy-boo]
+verify_jwt = false

@@ -246,10 +246,8 @@
       });
     }
 
-    // Play initial Drawer Reveal when workspace shell mounts on desktop
-    if (!isMobileViewport() && sidebar && !(workspaceBody && workspaceBody.classList.contains('is-sidebar-collapsed'))) {
-      playDrawerReveal();
-    }
+    // Keep sidebar immediately visible on page load (avoid blank slide-in flicker during navigation).
+    // Play drawer reveal animation only when the user explicitly opens/expands the sidebar.
     if (closeBtn) closeBtn.addEventListener('click', () => setSidebarOpen(false));
     if (backdrop) backdrop.addEventListener('click', () => setSidebarOpen(false));
 

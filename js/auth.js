@@ -337,61 +337,105 @@
    * Never inserts duplicate profile records; relies on the `on_auth_user_created` DB trigger.
    * Preserves user-edited `public.profiles` values across subsequent Google logins.
    */
-  async function loadUserProfile(user) {
+  // Deduplicate concurrent profile fetches & cache briefly per user to avoid redundant network hits
+  const inFlightProfileLoads = new Map();
+  let cachedProfileEntry = null; // { userId, profile, fetchedAt }
+  const PROFILE_CACHE_TTL_MS = 15_000;
+
+  function clearProfileCache() {
+    cachedProfileEntry = null;
+    inFlightProfileLoads.clear();
+  }
+
+  async function loadUserProfile(user, options = {}) {
     if (!user || !user.id) return null;
 
-    const meta = user.user_metadata || {};
-    const providerInfo = getConnectedProviders(user);
-    const fallbackProfile = {
-      id: user.id,
-      fullName: sanitizeDisplayName(meta.full_name || meta.name, user.email),
-      avatarUrl: sanitizeAvatarUrl(meta.avatar_url || meta.picture),
-      email: typeof user.email === 'string' ? user.email : '',
-      createdAt: user.created_at || null,
-      providers: providerInfo.providers,
-      hasPassword: providerInfo.hasPassword,
-      hasGoogle: providerInfo.hasGoogle
-    };
+    const forceRefresh = Boolean(options.forceRefresh);
+    if (
+      !forceRefresh &&
+      cachedProfileEntry &&
+      cachedProfileEntry.userId === user.id &&
+      Date.now() - cachedProfileEntry.fetchedAt < PROFILE_CACHE_TTL_MS
+    ) {
+      return cachedProfileEntry.profile;
+    }
 
-    try {
-      const client = window.LazyNotesBackend.getClient();
-      const { data, error } = await client
-        .from('profiles')
-        .select('id, full_name, avatar_url, created_at')
-        .eq('id', user.id)
-        .maybeSingle();
+    if (inFlightProfileLoads.has(user.id)) {
+      return inFlightProfileLoads.get(user.id);
+    }
 
-      if (error || !data) {
-        return fallbackProfile;
-      }
-
-      return {
-        id: data.id || user.id,
-        fullName: sanitizeDisplayName(data.full_name || meta.full_name || meta.name, user.email),
-        avatarUrl:
-          data.avatar_url === ''
-            ? ''
-            : sanitizeAvatarUrl(data.avatar_url || meta.avatar_url || meta.picture),
+    const fetchPromise = (async () => {
+      const meta = user.user_metadata || {};
+      const providerInfo = getConnectedProviders(user);
+      const fallbackProfile = {
+        id: user.id,
+        fullName: sanitizeDisplayName(meta.full_name || meta.name, user.email),
+        avatarUrl: sanitizeAvatarUrl(meta.avatar_url || meta.picture),
         email: typeof user.email === 'string' ? user.email : '',
-        createdAt: user.created_at || data.created_at || null,
+        createdAt: user.created_at || null,
         providers: providerInfo.providers,
         hasPassword: providerInfo.hasPassword,
         hasGoogle: providerInfo.hasGoogle
       };
-    } catch {
-      return fallbackProfile;
-    }
+
+      try {
+        const client = window.LazyNotesBackend.getClient();
+        const { data, error } = await client
+          .from('profiles')
+          .select('id, full_name, avatar_url, created_at')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        const resolved =
+          error || !data
+            ? fallbackProfile
+            : {
+                id: data.id || user.id,
+                fullName: sanitizeDisplayName(data.full_name || meta.full_name || meta.name, user.email),
+                avatarUrl:
+                  data.avatar_url === ''
+                    ? ''
+                    : sanitizeAvatarUrl(data.avatar_url || meta.avatar_url || meta.picture),
+                email: typeof user.email === 'string' ? user.email : '',
+                createdAt: user.created_at || data.created_at || null,
+                providers: providerInfo.providers,
+                hasPassword: providerInfo.hasPassword,
+                hasGoogle: providerInfo.hasGoogle
+              };
+
+        cachedProfileEntry = {
+          userId: user.id,
+          profile: resolved,
+          fetchedAt: Date.now()
+        };
+        return resolved;
+      } catch {
+        return fallbackProfile;
+      } finally {
+        inFlightProfileLoads.delete(user.id);
+      }
+    })();
+
+    inFlightProfileLoads.set(user.id, fetchPromise);
+    return fetchPromise;
   }
 
   async function applySession(session, eventName) {
+    const prevUserId = authState.user ? authState.user.id : null;
     authState.session = session || null;
     authState.user = session && session.user ? session.user : null;
+    const nextUserId = authState.user ? authState.user.id : null;
 
     if (eventName === 'PASSWORD_RECOVERY') {
       authState.recoveryMode = true;
     } else if (eventName === 'SIGNED_OUT') {
       authState.recoveryMode = false;
       authState.profile = null;
+      clearProfileCache();
+    }
+
+    if (prevUserId && nextUserId !== prevUserId) {
+      clearProfileCache();
     }
 
     if (authState.user) {
@@ -399,6 +443,7 @@
       cleanAuthUrlParams();
     } else {
       authState.profile = null;
+      clearProfileCache();
     }
 
     notifyListeners(eventName);
@@ -732,6 +777,11 @@
       fullName: sanitizeDisplayName(data.full_name, authState.user.email),
       avatarUrl: data.avatar_url ? sanitizeAvatarUrl(data.avatar_url) : '',
       email: typeof authState.user.email === 'string' ? authState.user.email : ''
+    };
+    cachedProfileEntry = {
+      userId: authState.user.id,
+      profile: authState.profile,
+      fetchedAt: Date.now()
     };
 
     notifyListeners('PROFILE_UPDATED');

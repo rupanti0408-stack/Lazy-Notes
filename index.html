@@ -42,7 +42,9 @@
   <link rel="stylesheet" href="css/about-features-motion.css?v=4" />
   <link rel="stylesheet" href="css/final-journey.css?v=3" />
   <link rel="stylesheet" href="css/editorial-footer.css?v=5" />
+  <link rel="stylesheet" href="css/mobile-nav.css?v=3" />
   <noscript><style>[data-hero-animate],[data-story-reveal],.hero-split-char,.hero-mask-word,.hero-cta-1,.hero-cta-2,.hiw-block,.hiw-story-card,.hiw-summit-tag,.af-card,.af-completed-book,.af-nb-page--1,.af-nb-note-row,.ef-headline,.ef-cta-wrap,.ef-nav,.ef-legal-band,.ef-boo-perch,.ef-wordmark{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;}.af-nb-cover,.af-slip{opacity:0!important;}#story-intro{display:none!important;}</style></noscript>
+  <link rel="stylesheet" href="css/landing-mobile.css" />
 </head>
 <body>
   <div class="atomic-ambient-bg" aria-hidden="true"></div>
@@ -102,8 +104,44 @@
         <div id="landing-nav-user" class="auth-nav-guest" hidden>
           <a href="generate.html" class="btn btn-sm btn-primary">Open Workspace</a>
         </div>
+
+        <button
+          type="button"
+          id="ln-mobile-nav-toggle"
+          class="ln-mobile-toggle"
+          aria-expanded="false"
+          aria-controls="ln-mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg class="ln-ico-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="ln-ico-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </header>
+
+    <nav id="ln-mobile-drawer" class="ln-mobile-drawer" aria-label="Mobile navigation" hidden>
+      <ul class="ln-mobile-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+      </ul>
+      <div class="ln-mobile-divider" aria-hidden="true"></div>
+      <div id="ln-mobile-guest-actions" class="ln-mobile-actions">
+        <a href="auth.html#login" class="btn btn-sm btn-ghost">Login</a>
+        <a href="auth.html#signup" class="btn btn-sm btn-primary" data-get-started-link>Get Started</a>
+      </div>
+      <div id="ln-mobile-user-actions" class="ln-mobile-actions" hidden>
+        <a href="generate.html" class="btn btn-sm btn-primary">Open Workspace</a>
+      </div>
+    </nav>
   </div>
 
   <main id="main-content">
@@ -594,7 +632,7 @@
                   type="url"
                   id="guest-url-input"
                   class="url-input-field"
-                  placeholder="Paste a YouTube lecture link (youtube.com/watch?v=... or youtu.be/...)"
+                  placeholder="Paste a YouTube link here"
                   autocomplete="off"
                   spellcheck="false"
                   required
@@ -817,10 +855,12 @@
   <script src="js/shared/landing-intro.js?v=1"></script>
   <script src="js/shared/parallax.js"></script>
   <script src="js/supabase-client.js?v=2"></script>
-  <script src="js/auth.js?v=4"></script>
+  <script src="js/auth.js?v=9"></script>
   <script src="js/shared/timestamp-utils.js"></script>
   <script src="js/shared/notebook-formatter.js?v=2"></script>
   <script src="js/shared/router-guard.js"></script>
-  <script src="js/pages/landing.js?v=36"></script>
+  <script src="js/pages/landing.js?v=37"></script>
+  <script src="js/shared/mobile-nav.js?v=2"></script>
+  <script src="js/shared/landing-mobile.js"></script>
 </body>
 </html>
