@@ -79,6 +79,48 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
+      - name: Download and validate Retire.js vulnerability database
+        run: |
+          set -euo pipefail
+          REPO_URL="https://raw.githubusercontent.com/RetireJS/retire.js/master/repository/jsrepository-v5.json"
+          REPO_FILE="$RUNNER_TEMP/jsrepository-v5.json"
+          MAX_ATTEMPTS=4
+          DELAY=5
+
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            echo "Downloading Retire.js database (attempt ${attempt}/${MAX_ATTEMPTS})..."
+            rm -f "$REPO_FILE"
+            if curl \
+              --fail \
+              --show-error \
+              --silent \
+              --location \
+              --proto '=https' \
+              --connect-timeout 15 \
+              --max-time 60 \
+              --output "$REPO_FILE" \
+              "$REPO_URL" \
+              && test -s "$REPO_FILE" \
+              && node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!d||typeof d!=='object'||Array.isArray(d))process.exit(1);const keys=Object.keys(d);if(keys.length<10)process.exit(1);const valid=keys.some(k=>d[k]&&typeof d[k]==='object'&&(Array.isArray(d[k].vulnerabilities)||typeof d[k].extractors==='object'));if(!valid)process.exit(1);" "$REPO_FILE"; then
+              echo "Retire.js database downloaded and validated."
+              exit 0
+            fi
+
+            rm -f "$REPO_FILE"
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Download or validation failed; retrying in ${DELAY}s..."
+              sleep "$DELAY"
+              DELAY=$((DELAY * 2))
+            fi
+          done
+
+          echo "Failed to download a valid Retire.js vulnerability database after ${MAX_ATTEMPTS} attempts." >&2
+          exit 1
+
       - name: Scan JavaScript libraries
         run: |
-          npx --yes retire@6.1.3 --path . --severity high --verbose
+          npx --yes retire@6.1.3 \
+            --path . \
+            --jsrepo "$RUNNER_TEMP/jsrepository-v5.json" \
+            --severity high \
+            --verbose

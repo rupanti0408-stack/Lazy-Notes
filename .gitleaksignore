@@ -1,14 +1,5 @@
-# Verified false-positive Gitleaks fingerprints (exact commit:file:rule:line).
-# Do NOT add entire files/directories or disable rules here.
-
-# Dummy placeholder: -H "apikey: YOUR_SUPABASE_PUBLISHABLE_KEY" (validate-url curl example)
 542e9233853479f9c6cf805c2ae2cec986d88d3b:README.md:curl-auth-header:126
-
-# Dummy placeholder: -H "apikey: YOUR_SUPABASE_PUBLISHABLE_KEY" (generate-notes curl example)
 542e9233853479f9c6cf805c2ae2cec986d88d3b:README.md:curl-auth-header:133
-
-# Ordinary security documentation table row describing tests/hardening.test.ts
 115e6aef7a3598f2c23f733d32a4ec73a5c90f43:README.md:generic-api-key:342
-
-# Public client-side Supabase publishable key (sb_publishable_ prefix, designed for browsers)
 542e9233853479f9c6cf805c2ae2cec986d88d3b:js/supabase-client.js:generic-api-key:15
+20467f18096ac5d8aa8fabe251ed61a99c018462:.gitleaksignore:curl-auth-header:4
