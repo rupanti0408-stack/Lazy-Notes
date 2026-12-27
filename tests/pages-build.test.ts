@@ -39,3 +39,18 @@ test('Public build includes only expected files and resolves local HTML and CSS 
   }
   for (const p of ['js/shared/lazy-deps.js','lazy-pdf/tex-svg.js','lazy-pdf/lazy-notes-pdf.js','lazy-pdf/jspdf.umd.min.js','lazy-pdf/math-config.js']) assert.ok(files.has(p));
 });
+
+test('The homepage advertises a real production URL and a published preview image', () => {
+  const html = fs.readFileSync('index.html','utf8');
+  const origin = 'https://lazy-notes.pages.dev/';
+  const asset = 'assets/images/og-preview.png';
+  assert.ok(!html.includes('REPLACE_WITH_PRODUCTION_DOMAIN'));
+  assert.ok(html.includes('<link rel="canonical" href="'+origin+'"'));
+  assert.ok(html.includes('property="og:url" content="'+origin+'"'));
+  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+    assert.ok(html.includes(tag+' content="'+origin+asset+'"'), tag);
+  }
+  assert.ok(fs.readFileSync('scripts/public-files.txt','utf8').split(/\r?\n/).includes(asset));
+  const png = fs.readFileSync(asset);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [1200,630]);
+});
