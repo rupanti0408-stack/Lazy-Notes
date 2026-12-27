@@ -323,30 +323,43 @@
     holder.textContent = isDisplay ? `$$${tex}$$` : `$${tex}$`;
     parent.appendChild(holder);
 
-    const mj = window.MathJax;
-    if (!mj) return;
-
     const applySvg = (svgNode) => {
       if (svgNode && holder.parentNode) {
         holder.replaceWith(svgNode);
       }
     };
 
-    try {
-      if (typeof mj.tex2svg === 'function') {
-        const node = mj.tex2svg(tex, { display: Boolean(isDisplay) });
-        if (node) {
-          applySvg(node);
-          return;
+    const renderWith = (mj) => {
+      if (!mj) return;
+      try {
+        if (typeof mj.tex2svg === 'function') {
+          const node = mj.tex2svg(tex, { display: Boolean(isDisplay) });
+          if (node) {
+            applySvg(node);
+            return;
+          }
         }
+        if (typeof mj.tex2svgPromise === 'function') {
+          mj.tex2svgPromise(tex, { display: Boolean(isDisplay) })
+            .then(applySvg)
+            .catch(() => {});
+        }
+      } catch {
+        holder.className = 'boo-math-fallback';
       }
-      if (typeof mj.tex2svgPromise === 'function') {
-        mj.tex2svgPromise(tex, { display: Boolean(isDisplay) })
-          .then(applySvg)
-          .catch(() => {});
-      }
-    } catch {
-      holder.className = 'boo-math-fallback';
+    };
+
+    if (window.MathJax && typeof window.MathJax.tex2svg === 'function') {
+      renderWith(window.MathJax);
+      return;
+    }
+
+    if (window.LazyNotesDeps && typeof window.LazyNotesDeps.ensureMathJaxReady === 'function') {
+      window.LazyNotesDeps.ensureMathJaxReady()
+        .then(renderWith)
+        .catch(() => {
+          holder.className = 'boo-math-fallback';
+        });
     }
   }
 

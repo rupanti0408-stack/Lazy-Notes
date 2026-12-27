@@ -14,7 +14,9 @@ STRICT GROUNDING & SECURITY RULES:
 4. For importantTimestamps, ALWAYS reference an exact integer "segmentIndex" from the [S<index> | MM:SS] markers in the transcript. Never invent a segmentIndex or timestamp outside the transcript.
 5. Write like a meticulous top-performing student making exam-ready notebook notes: be thorough, accurate, and concrete. Explain the "why" and "how", not just vague buzzwords.
 6. Whenever the lecture teaches ANY formula, equation, law, identity, or complexity expression:
-   - Place every formula in the topic's "formulas" array using crisp, human-written notation (use \\frac{numerator}{denominator} for fractions, × for multiplication, ÷ for explicit division, ^ for exponents, _ for subscripts, √ for square roots, and briefly define every variable right after the formula, e.g. "V = I × R (V: voltage, I: current, R: resistance)").
+   - Place every formula in the topic's "formulas" array using clean textbook LaTeX notation prefixed with a concise title and followed by brief variable definitions with SI units where applicable, e.g. "Magnetic Field of a Long, Straight Wire: B = \\frac{\\mu_0 I}{2\\pi R} (B: magnetic field in T, I: current in A, R: perpendicular distance in m; assume air or vacuum)".
+   - Use \\frac{numerator}{denominator} for stacked fractions, ^ for exponents, _ for subscripts, \\sqrt{...} for roots, \\operatorname{cosec} (not csc), and implicit multiplication between adjacent symbolic variables (e.g. F = BI\\ell \\sin\\theta instead of F = B \\times I \\times l \\times sin θ). Keep \\times for scientific notation (e.g. 4\\pi \\times 10^{-7}) and explicit numeric products.
+   - Keep prose descriptions outside the equation itself and never put raw Markdown asterisks inside formulas.
    - Include worked examples or numerical illustrations taught in the lecture in the topic's "examples" array.
    - If the video contains no mathematical or scientific formulas, return an empty formulas array rather than inventing formulas.
 7. Format topic bullets with bold-ready "Key Term: clear detailed explanation" phrasing where appropriate so students can scan quickly before exams.
@@ -183,7 +185,7 @@ export function buildSinglePassPrompt(meta: VideoMetadata, segments: TranscriptS
     '',
     'Analyze the timestamped transcript below and produce thorough, exam-ready student notebook notes.',
     '- Cover every major subtopic in logical order with accurate, detailed bullets ("Term: explanation").',
-    '- Extract every formula/equation taught in the lecture into each topic\'s `formulas` array using clean notation (\\frac{a}{b}, ×, ÷, ^, _, √) with variable meanings.',
+    '- Extract every formula/equation taught in the lecture into each topic\'s `formulas` array with a concise title, clean LaTeX (`\\frac{a}{b}`, implicit multiplication between variables, `\\times` for scientific notation, `^`, `_`, `\\sqrt`), and brief variable meanings with SI units.',
     '- Capture worked numerical or conceptual examples from the lecture in each topic\'s `examples` array.',
     '- Cite exact integer segmentIndex values from [S<index> | MM:SS] for importantTimestamps.',
     '',

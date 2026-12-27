@@ -85,8 +85,14 @@
     s = s.replace(/\\partial\b/g, '∂');
     s = s.replace(/\\nabla\b/g, '∇');
 
-    // Greek letters (\alpha, \pi, etc.)
-    s = s.replace(/\\([A-Za-z]+)\b/g, (match, name) => {
+    // Unescape double-escaped LaTeX command names (e.g. \\frac -> \frac, \\mu -> \mu)
+    s = s.replace(
+      /\\\\(?=(?:(?:d|t)?frac|sqrt|times|cdot|div|pm|mp|leq?|geq?|neq?|approx|equiv|propto|to|rightarrow|Rightarrow|Leftrightarrow|sum|prod|int|partial|nabla|left|right|text|mathrm|mathbf|mathit|operatorname|alpha|beta|gamma|delta|Delta|epsilon|theta|Theta|lambda|Lambda|mu|pi|Pi|rho|sigma|Sigma|tau|phi|Phi|omega|Omega|infty|sin|cos|tan|cot|sec|csc|cosec|log|ln)(?![A-Za-z]))/g,
+      '\\'
+    );
+
+    // Greek letters (\alpha, \pi, \mu_0, \theta_1, etc.) — use (?![A-Za-z]) so `_` doesn't block matching!
+    s = s.replace(/\\([A-Za-z]+)(?![A-Za-z])/g, (match, name) => {
       if (name === 'frac' || name === 'dfrac' || name === 'tfrac' || name === 'sqrt') {
         return match;
       }
@@ -179,76 +185,161 @@
   }
 
   /**
+   * Reads a balanced `{...}` group starting at `openIdx` (must be `{`).
+   */
+  function readBalancedGroup(str, openIdx) {
+    if (str[openIdx] !== '{') return null;
+    let depth = 0;
+    for (let i = openIdx; i < str.length; i += 1) {
+      if (str[i] === '{') depth += 1;
+      else if (str[i] === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          return { content: str.slice(openIdx + 1, i), endIdx: i + 1 };
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
    * Parses a math string into safe DOM nodes with stacked fractions, roots,
-   * superscripts, and subscripts.
+   * superscripts, and subscripts — using balanced-brace parsing so nested
+   * expressions like `\frac{\mu_{0} I}{2\pi R}` and `\sqrt{\frac{2 K_E}{m}}`
+   * never expose raw LaTeX.
    */
   function appendMathTokens(container, rawExpr) {
     const expr = normalizeMathOperators(rawExpr);
 
-    // Tokenize \frac{a}{b}, \sqrt{x}, sqrt(...), simple fractions like (a+b)/(c+d) or a/b,
-    // superscripts ^{...} / ^x, and subscripts _{...} / _x.
     const tokenRe =
-      /\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}|\\sqrt\{([^{}]+)\}|\bsqrt\(([^()]+)\)|\(([^()]{1,32})\)\s*\/\s*\(([^()]{1,32})\)|\(([^()]{1,32})\)\s*\/\s*([A-Za-z0-9πθΔ]+)|([A-Za-z0-9πθΔ]+)\s*\/\s*\(([^()]{1,32})\)|([A-Za-z0-9]{1,8})\s*\/\s*([A-Za-z0-9]{1,8})(?=$|[\s),.;:+\-−×=])|\^\{([^{}]+)\}|\^([A-Za-z0-9+-]+)|_\{([^{}]+)\}|_([A-Za-z0-9]+)/g;
+      /\\sqrt\s*\(([^()]+)\)|\bsqrt\(([^()]+)\)|\(([^()]{1,32})\)\s*\/\s*\(([^()]{1,32})\)|\(([^()]{1,32})\)\s*\/\s*([A-Za-z0-9πθΔμℓ]+)|([A-Za-z0-9πθΔμℓ]+)\s*\/\s*\(([^()]{1,32})\)|([A-Za-z0-9]{1,8})\s*\/\s*([A-Za-z0-9]{1,8})(?=$|[\s),.;:+\-−×=])|\^([A-Za-z0-9+-]+)|_([A-Za-z0-9]+)/g;
 
-    let lastIdx = 0;
-    let match;
-
-    while ((match = tokenRe.exec(expr)) !== null) {
-      if (match.index > lastIdx) {
-        container.appendChild(document.createTextNode(expr.slice(lastIdx, match.index)));
-      }
-
-      if (match[1] !== undefined && match[2] !== undefined) {
-        // \frac{num}{den}
-        container.appendChild(createFractionNode(match[1].trim(), match[2].trim()));
-      } else if (match[3] !== undefined) {
-        // \sqrt{inner}
-        container.appendChild(createSqrtNode(match[3].trim()));
-      } else if (match[4] !== undefined) {
-        // sqrt(inner)
-        container.appendChild(createSqrtNode(match[4].trim()));
-      } else if (match[5] !== undefined && match[6] !== undefined) {
-        // (num)/(den)
-        container.appendChild(createFractionNode(match[5].trim(), match[6].trim()));
-      } else if (match[7] !== undefined && match[8] !== undefined) {
-        // (num)/den
-        container.appendChild(createFractionNode(match[7].trim(), match[8].trim()));
-      } else if (match[9] !== undefined && match[10] !== undefined) {
-        // num/(den)
-        container.appendChild(createFractionNode(match[9].trim(), match[10].trim()));
-      } else if (match[11] !== undefined && match[12] !== undefined) {
-        // Simple a/b fraction — avoid converting prose word pairs like "and/or", "input/output", "min/max"
-        const n = match[11];
-        const d = match[12];
-        const isMathPair =
-          /^\d+$/.test(n) ||
-          /^\d+$/.test(d) ||
-          (n.length <= 2 && d.length <= 2 && !/^(or|if|in|to|at|by|on|of|is|no|go|up)$/i.test(n) && !/^(or|if|in|to|at|by|on|of|is|no|go|up)$/i.test(d));
-        if (isMathPair) {
-          container.appendChild(createFractionNode(n, d));
-        } else {
-          container.appendChild(document.createTextNode(match[0]));
+    function appendInlineNonBraced(target, segment) {
+      if (!segment) return;
+      tokenRe.lastIndex = 0;
+      let lastIdx = 0;
+      let match;
+      while ((match = tokenRe.exec(segment)) !== null) {
+        if (match.index > lastIdx) {
+          target.appendChild(document.createTextNode(segment.slice(lastIdx, match.index)));
         }
-      } else if (match[13] !== undefined || match[14] !== undefined) {
-        // Superscript
-        const sup = document.createElement('sup');
-        sup.className = 'nb-sup';
-        sup.textContent = match[13] !== undefined ? match[13] : match[14];
-        container.appendChild(sup);
-      } else if (match[15] !== undefined || match[16] !== undefined) {
-        // Subscript
-        const sub = document.createElement('sub');
-        sub.className = 'nb-sub';
-        sub.textContent = match[15] !== undefined ? match[15] : match[16];
-        container.appendChild(sub);
+        if (match[1] !== undefined || match[2] !== undefined) {
+          target.appendChild(createSqrtNode((match[1] ?? match[2]).trim()));
+        } else if (match[3] !== undefined && match[4] !== undefined) {
+          target.appendChild(createFractionNode(match[3].trim(), match[4].trim()));
+        } else if (match[5] !== undefined && match[6] !== undefined) {
+          target.appendChild(createFractionNode(match[5].trim(), match[6].trim()));
+        } else if (match[7] !== undefined && match[8] !== undefined) {
+          target.appendChild(createFractionNode(match[7].trim(), match[8].trim()));
+        } else if (match[9] !== undefined && match[10] !== undefined) {
+          const n = match[9];
+          const d = match[10];
+          const isMathPair =
+            /^\d+$/.test(n) ||
+            /^\d+$/.test(d) ||
+            (n.length <= 2 && d.length <= 2 && !/^(or|if|in|to|at|by|on|of|is|no|go|up)$/i.test(n) && !/^(or|if|in|to|at|by|on|of|is|no|go|up)$/i.test(d));
+          if (isMathPair) {
+            target.appendChild(createFractionNode(n, d));
+          } else {
+            target.appendChild(document.createTextNode(match[0]));
+          }
+        } else if (match[11] !== undefined) {
+          const sup = document.createElement('sup');
+          sup.className = 'nb-sup';
+          sup.textContent = match[11];
+          target.appendChild(sup);
+        } else if (match[12] !== undefined) {
+          const sub = document.createElement('sub');
+          sub.className = 'nb-sub';
+          sub.textContent = match[12];
+          target.appendChild(sub);
+        }
+        lastIdx = tokenRe.lastIndex;
+      }
+      if (lastIdx < segment.length) {
+        target.appendChild(document.createTextNode(segment.slice(lastIdx)));
+      }
+    }
+
+    let i = 0;
+    let buf = '';
+    const flushBuf = () => {
+      if (buf) {
+        appendInlineNonBraced(container, buf);
+        buf = '';
+      }
+    };
+
+    while (i < expr.length) {
+      const rest = expr.slice(i);
+
+      // 1. \frac{num}{den}, \dfrac{num}{den}, \tfrac{num}{den} (supports nested braces + whitespace!)
+      const fracCmd = rest.match(/^\\(?:d|t)?frac\s*(?=\{)/);
+      if (fracCmd) {
+        const num = readBalancedGroup(expr, i + fracCmd[0].length);
+        if (num) {
+          let p = num.endIdx;
+          while (p < expr.length && /\s/.test(expr[p])) p += 1;
+          const den = readBalancedGroup(expr, p);
+          if (den) {
+            flushBuf();
+            container.appendChild(createFractionNode(num.content.trim(), den.content.trim()));
+            i = den.endIdx;
+            continue;
+          }
+        }
       }
 
-      lastIdx = tokenRe.lastIndex;
-    }
+      // 2. \sqrt[n]{body} or \sqrt{body} (supports nested braces + whitespace!)
+      const sqrtCmd = rest.match(/^\\sqrt\s*(?:\[([^\]]+)\]\s*)?(?=\{)/);
+      if (sqrtCmd) {
+        const body = readBalancedGroup(expr, i + sqrtCmd[0].length);
+        if (body) {
+          flushBuf();
+          if (sqrtCmd[1]) {
+            const idxSup = document.createElement('sup');
+            idxSup.className = 'nb-sup';
+            idxSup.textContent = sqrtCmd[1].trim();
+            container.appendChild(idxSup);
+          }
+          container.appendChild(createSqrtNode(body.content.trim()));
+          i = body.endIdx;
+          continue;
+        }
+      }
 
-    if (lastIdx < expr.length) {
-      container.appendChild(document.createTextNode(expr.slice(lastIdx)));
+      // 3. Braced superscript ^{...}
+      if (expr[i] === '^' && expr[i + 1] === '{') {
+        const g = readBalancedGroup(expr, i + 1);
+        if (g) {
+          flushBuf();
+          const sup = document.createElement('sup');
+          sup.className = 'nb-sup';
+          sup.textContent = g.content.trim();
+          container.appendChild(sup);
+          i = g.endIdx;
+          continue;
+        }
+      }
+
+      // 4. Braced subscript _{...}
+      if (expr[i] === '_' && expr[i + 1] === '{') {
+        const g = readBalancedGroup(expr, i + 1);
+        if (g) {
+          flushBuf();
+          const sub = document.createElement('sub');
+          sub.className = 'nb-sub';
+          sub.textContent = g.content.trim();
+          container.appendChild(sub);
+          i = g.endIdx;
+          continue;
+        }
+      }
+
+      buf += expr[i];
+      i += 1;
     }
+    flushBuf();
   }
 
   /**

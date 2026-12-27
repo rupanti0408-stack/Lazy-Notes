@@ -13,6 +13,11 @@
 (function () {
   'use strict';
 
+  function samePage(path, current) {
+    const normalize = value => value.replace(/\.html$/, '').replace(/\/index$/, '/');
+    return normalize(path) === normalize(current);
+  }
+
   const DEFAULT_COPY = {
     title: 'Leaving already?',
     description: 'Your notes are still being generated. Leaving this page may interrupt the process.',
@@ -269,7 +274,7 @@
 
     if (resolved.origin !== window.location.origin) return null;
     if (
-      resolved.pathname === window.location.pathname &&
+      samePage(resolved.pathname, window.location.pathname) &&
       resolved.search === window.location.search &&
       resolved.hash === window.location.hash
     ) {
@@ -278,7 +283,7 @@
 
     // Same-document hash jump does not unload the page.
     if (
-      resolved.pathname === window.location.pathname &&
+      samePage(resolved.pathname, window.location.pathname) &&
       resolved.search === window.location.search &&
       resolved.hash
     ) {
@@ -337,7 +342,7 @@
 
     if (
       resolved.origin === window.location.origin &&
-      resolved.pathname === window.location.pathname &&
+      samePage(resolved.pathname, window.location.pathname) &&
       resolved.search === window.location.search &&
       resolved.hash === window.location.hash
     ) {

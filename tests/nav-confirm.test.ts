@@ -298,3 +298,11 @@ test('Option B: generate-page.js syncs nav guard immediately after save, cancel,
   assert.ok(src.includes('state.activeSavedNoteId = res && res.note && res.note.id'));
   assert.ok(!src.includes('handleSaveNote({ auto: true })'), 'Notes must not auto-save without user action');
 });
+
+test('Navigation guard recognizes the same Pages URL with and without .html', () => {
+  const h = loadNavConfirmHarness();
+  h.location.pathname = '/generate';
+  h.location.href = 'http://localhost:8000/generate';
+  h.guard.navigate('generate.html');
+  assert.equal(h.location.href,'http://localhost:8000/generate');
+});

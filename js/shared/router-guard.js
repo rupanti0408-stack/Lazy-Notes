@@ -44,7 +44,9 @@
 
     const withoutLeadingSlash = trimmed.replace(/^\/+/, '');
     const [pathPart, queryPart] = withoutLeadingSlash.split('?');
-    const filename = (pathPart || '').trim().toLowerCase();
+    // Pages serves extensionless routes. Keep one canonical allowlist for both hosts.
+    const page = (pathPart || '').trim().toLowerCase();
+    const filename = page.endsWith('.html') ? page : page + '.html';
 
     if (!ALLOWED_PROTECTED_PAGES.has(filename)) {
       return fallback;
