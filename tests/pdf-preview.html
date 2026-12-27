@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../dist/">
+<title>Lazy Notes PDF check</title>
+<style>body{font:17px system-ui;margin:3rem auto;max-width:46rem}button{font:inherit;padding:.6rem 1rem}</style>
+<script src="js/shared/lazy-deps.js"></script>
+</head>
+<body>
+<h1>Physics formula check</h1>
+<p>Use the sample export to check the fraction, superscript and integral. This page uses local files only.</p>
+<button id="run">Preview sample PDF</button>
+<p role="status" id="result"></p>
+<script>
+const result = document.querySelector('#result');
+document.querySelector('#run').onclick = async () => {
+  try {
+    const api = await LazyNotesDeps.ensurePdfReady();
+    const equations = ['F = ma', 'E = mc^2', 'v = \\frac{d}{t}', 'W = \\int_{a}^{b} F(x)\\,dx'];
+    await MathJax.startup.promise;
+    for (const eq of equations) {
+      const node = await MathJax.tex2svgPromise(api.polishEquationTex(eq),{display:true});
+      if (!node.querySelector('svg') || node.querySelector('[data-mml-node="merror"]')) throw Error('Typesetting failed for '+eq);
+    }
+    result.textContent = 'All four equations typeset. Confirm the export to preview the PDF below.';
+    if (!window.pdfPatched) {
+      const Original = window.jspdf.jsPDF;
+      window.jspdf.jsPDF = function(options) {
+        const doc = new Original(options);
+        doc.save = () => {
+          const blob = doc.output('blob');
+          if (blob.size < 500) throw Error('Empty PDF');
+          const preview = document.querySelector('iframe');
+          if (preview.src) URL.revokeObjectURL(preview.src);
+          preview.src = URL.createObjectURL(blob);
+          preview.hidden = false;
+          result.textContent = 'PDF generated. '+doc.getNumberOfPages()+' page(s), '+blob.size+' bytes. Check all four equations below.';
+        };
+        return doc;
+      };
+      window.pdfPatched = true;
+    }
+    api.downloadStudyNotesPDF({meta:{title:'Physics test'},notes:{topics:[{heading:'Dynamics',summary:'Sample equations',formulas:equations}]}});
+  } catch (err) {result.textContent=String(err);}
+};
+</script>
+<iframe title="Physics PDF" width="100%" height="800" hidden></iframe>
+</body>
+</html>
