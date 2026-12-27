@@ -57,3 +57,29 @@
   #how-it-works .hiw-layout {gap:6px}
   #how-it-works .hiw-story-card {padding-block:9px}
 }
+
+/* Mobile browsers resize the viewport as their toolbars slide away.
+   Paint the page itself so the canvas never depends on a fixed layer. */
+@media (max-width:959px), (hover:none) and (pointer:coarse) {
+  html {
+    --landing-base: #0e0e12;
+    --landing-wash: linear-gradient(155deg, #121216, #09090b 48%, #0e0e12);
+    color-scheme: dark;
+    background: var(--landing-base);
+  }
+
+  html[data-theme="light"] {
+    --landing-base: #dce4ef;
+    --landing-wash: linear-gradient(148deg, #edf1f7, #dce4ef 48%, #cfd8e6);
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--landing-wash) var(--landing-base) !important;
+    transition: color 360ms ease;
+  }
+
+  body > .atomic-ambient-bg {
+    display: none;
+  }
+}
