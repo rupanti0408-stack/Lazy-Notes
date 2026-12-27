@@ -10,6 +10,8 @@
     marginRule: [203, 213, 225],
     formulaBg: [255, 248, 214],
     formulaBorder: [202, 138, 4],
+    formulaTitle: [146, 64, 14],
+    formulaDivider: [232, 216, 160],
     formulaBadgeBg: [24, 24, 27],
     importantBg: [241, 245, 249],
     importantBorder: [51, 65, 85],
@@ -59,6 +61,7 @@
     "ω": "\\omega ", "Γ": "\\Gamma ", "Δ": "\\Delta ", "Θ": "\\Theta ",
     "Λ": "\\Lambda ", "Ξ": "\\Xi ", "Π": "\\Pi ", "Σ": "\\Sigma ",
     "Φ": "\\Phi ", "Ψ": "\\Psi ", "Ω": "\\Omega ",
+    "ℓ": "\\ell ", "∥": "\\parallel ", "⊥": "\\perp ",
     "×": "\\times ", "÷": "\\div ", "·": "\\cdot ", "−": "-",
     "±": "\\pm ", "∓": "\\mp ", "≤": "\\leq ", "≥": "\\geq ",
     "≠": "\\neq ", "≈": "\\approx ", "≡": "\\equiv ", "∝": "\\propto ",
@@ -66,8 +69,165 @@
     "∫": "\\int ", "∬": "\\iint ", "∮": "\\oint ",
     "∑": "\\sum ", "∏": "\\prod ", "→": "\\rightarrow ",
     "⇒": "\\Rightarrow ", "⇔": "\\Leftrightarrow ",
-    "°": "^{\\circ}", "²": "^{2}", "³": "^{3}",
+    "⟹": "\\Longrightarrow ", "⟺": "\\Longleftrightarrow ",
+    "°": "^{\\circ}", "⁰": "^{0}", "¹": "^{1}", "²": "^{2}",
+    "³": "^{3}", "⁴": "^{4}", "⁵": "^{5}", "⁶": "^{6}",
+    "⁷": "^{7}", "⁸": "^{8}", "⁹": "^{9}",
+    "₀": "_{0}", "₁": "_{1}", "₂": "_{2}", "₃": "_{3}",
+    "₄": "_{4}", "₅": "_{5}", "₆": "_{6}", "₇": "_{7}",
+    "₈": "_{8}", "₉": "_{9}",
   };
+
+  const SUB_DIGITS = "₀₁₂₃₄₅₆₇₈₉";
+  const SUP_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const SUB_LETTERS = { a: "ₐ", e: "ₑ", i: "ᵢ", j: "ⱼ", k: "ₖ", l: "ₗ", m: "ₘ", n: "ₙ", o: "ₒ", p: "ₚ", r: "ᵣ", s: "ₛ", t: "ₜ", u: "ᵤ", v: "ᵥ", x: "ₓ" };
+  function toUnicodeSub(s) {
+    let out = "";
+    for (const ch of String(s)) {
+      if (ch >= "0" && ch <= "9") out += SUB_DIGITS[Number(ch)];
+      else if (ch === "+") out += "₊";
+      else if (ch === "-") out += "₋";
+      else if (SUB_LETTERS[ch]) out += SUB_LETTERS[ch];
+      else return "_" + s;
+    }
+    return out;
+  }
+  function toUnicodeSup(s) {
+    let out = "";
+    for (const ch of String(s)) {
+      if (ch >= "0" && ch <= "9") out += SUP_DIGITS[Number(ch)];
+      else if (ch === "+") out += "⁺";
+      else if (ch === "-" || ch === "−") out += "⁻";
+      else if (ch === "n") out += "ⁿ";
+      else return "^" + s;
+    }
+    return out;
+  }
+
+  /**
+   * Formats inline Markdown (**bold**, *italic*) into style runs without
+   * ever printing raw markdown asterisks or breaking math expressions like 2 * 3.
+   */
+  function parseMarkdownRuns(raw) {
+    const src = String(raw ?? "");
+    const runs = [];
+    const re = /\*\*([^*\n]+?)\*\*|\*([^\s*\n](?:[^*\n]*?[^\s*\n])?)\*|__([^_\n]+?)__/g;
+    let last = 0;
+    let match;
+    while ((match = re.exec(src)) !== null) {
+      if (match.index > last) {
+        runs.push({ text: src.slice(last, match.index), bold: false, italic: false });
+      }
+      if (match[1] !== undefined || match[3] !== undefined) {
+        runs.push({ text: match[1] ?? match[3], bold: true, italic: false });
+      } else if (match[2] !== undefined) {
+        runs.push({ text: match[2], bold: false, italic: true });
+      }
+      last = re.lastIndex;
+    }
+    if (last < src.length) {
+      runs.push({ text: src.slice(last), bold: false, italic: false });
+    }
+    return runs.length ? runs : [{ text: src, bold: false, italic: false }];
+  }
+
+  /**
+   * Upgrades simple subscripts/superscripts in prose (e.g. μ_0 -> μ₀, m^2 -> m²,
+   * 10^-7 -> 10⁻⁷) so definitions and notes read like a printed textbook.
+   */
+  function formatProseScripts(s) {
+    return String(s ?? "")
+      .replace(/(?<![A-Za-z])([A-Za-zμΔΦΩσρεθ])_\{([0-9]+|[aeijklmnoprstuvx]+)\}/g, (_, b, sub) => b + toUnicodeSub(sub))
+      .replace(/(?<![A-Za-z])([A-Za-zμΔΦΩσρεθ])_([0-9]+)(?![A-Za-z0-9])/g, (_, b, sub) => b + toUnicodeSub(sub))
+      .replace(/(?<![A-Za-z])([A-Za-zμΔΦΩσρεθ])_([AEIJKLMNOPRSTUVXaeijklmnoprstuvx])(?![A-Za-z0-9_])/g, (_, b, sub) => b + toUnicodeSub(sub.toLowerCase()))
+      .replace(/\b(10|m|s|cm|mm|km|kg|J|N|V|A|T|Hz|C)\^\{?([+-]?\d+)\}?/g, (_, b, sup) => b + toUnicodeSup(sup))
+      .replace(/\b([A-Za-z])\*([A-Za-z])\b/g, "$1·$2")
+      .replace(/N\/m\^2/g, "N/m²");
+  }
+
+  /**
+   * Polishes equation LaTeX for textbook-quality MathJax output:
+   * - Normalizes Unicode symbols and cosec.
+   * - Converts simple ASCII fractions like `(a)/(b)` and `F/l = ...` into `\frac`.
+   * - Converts redundant `×` between symbolic variables into clean implicit multiplication,
+   *   while keeping `×` in scientific notation (`4π × 10⁻⁷`) and numeric products (`2 × 3`).
+   */
+  function polishEquationTex(raw) {
+    let tex = normalizeForRichPdf(raw)
+      .replace(/^\*\*([\s\S]+)\*\*$/, "$1")
+      .replace(/^\$\$([\s\S]+)\$\$$/, "$1")
+      .replace(/^\$([^$]+)\$$/, "$1")
+      .replace(/^\\\[([\s\S]+)\\\]$/, "$1")
+      .replace(/^\\\(([\s\S]+)\\\)$/, "$1")
+      .trim();
+
+    if (!tex) return "";
+    tex = normalizeAngles(tex);
+
+    // Replace raw ASCII `*` between math tokens with `\times ` temporarily so implicit-mul rules handle it uniformly
+    tex = tex.replace(/([A-Za-z0-9})\\])\s*\*\s*([A-Za-z0-9({\\])/g, "$1 \\times $2");
+
+    // Convert plain Greek names in equation mode when not already escaped
+    tex = tex.replace(
+      /(?<![\\a-zA-Z])(alpha|beta|gamma|delta|Delta|epsilon|varepsilon|theta|Theta|lambda|Lambda|mu|pi|Pi|rho|sigma|Sigma|tau|phi|Phi|omega|Omega)(?![a-zA-Z])/g,
+      "\\$1",
+    );
+
+    // Convert plain trig/log names when followed by space, paren, backslash, or variable
+    tex = tex.replace(
+      /(?<![\\a-zA-Z])(sin|cos|tan|cot|sec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp|lim)(?=\s|\\|\(|[θ^_]|[A-Za-z]\b)/g,
+      "\\$1",
+    );
+
+    // Convert balanced parenthesized fraction `(num)/(den)` -> `\frac{num}{den}`
+    tex = tex.replace(
+      /\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g,
+      "\\frac{$1}{$2}",
+    );
+
+    // Convert simple variable fraction at LHS or standalone term like `F/l =` or `N/l`
+    tex = tex.replace(
+      /(?<![A-Za-z\\{])([A-Za-zΔ∂](?:_\{?[A-Za-z0-9]+\}?)?)\s*\/\s*([A-Za-zℓΔ∂](?:_\{?[A-Za-z0-9]+\}?)?)(?=\s*(?:=|≈|≤|≥|≠|∝|$|[,;]))/g,
+      (m, n, d) => {
+        // Keep common SI unit ratios like m/s, N/m, J/s, T/m upright instead of stacked equations
+        if (/^(?:m|s|cm|mm|km|kg|N|J|W|V|A|T|C|Pa|Hz|mol|K|L|g)$/.test(n) && /^(?:m|s|cm|mm|km|kg|N|J|W|V|A|T|C|Pa|Hz|mol|K|L|g)$/.test(d)) {
+          return m;
+        }
+        return `\\frac{${n}}{${d}}`;
+      },
+    );
+
+    // Remove stray space inserted by UNICODE_TO_TEX before subscripts/superscripts (e.g. `\mu _0` -> `\mu_0`)
+    tex = tex.replace(/(\\[a-zA-Z]+)\s+([_^])/g, "$1$2");
+
+    // Wrap trailing SI units (e.g. `m/s`, `m/s^2`, `T·m/A`, `N/m`, `J/s`, `kg·m/s^2`) in \text{...} so MathJax renders them upright!
+    tex = tex.replace(
+      /(\d|\})\s+((?:(?:k|m|c|µ|μ|n|p|M|G)?(?:m|s|g|N|J|W|V|A|T|C|Pa|Hz|mol|K|Ω|F|H|Wb|eV))(?:(?:\s*\\cdot\s*|\s*·\s*|\/)(?:(?:k|m|c|µ|μ|n|p|M|G)?(?:m|s|g|N|J|W|V|A|T|C|Pa|Hz|mol|K|Ω|F|H|Wb|eV)(?:\^\{?[+-]?\d+\}?)?))*(?:\^\{?[+-]?\d+\}?)?)$/,
+      (_, lead, unit) => `${lead} \\,\\mathrm{${unit.replace(/\\cdot/g, "\\cdot ")}}`,
+    );
+
+    // Remove redundant `\times` between scalar symbolic variables / Greek / trig functions
+    // while strictly preserving:
+    //   - scientific notation (`\times 10^`)
+    //   - numeric multiplication (`2 \times 3`)
+    //   - vector cross products (`\vec{v} \times \vec{B}`, `\hat{i} \times \hat{j}`, `\mathbf{v} \times \mathbf{B}`)
+    const implicitMulRe =
+      /(?<!\d\s?)(?<!\\(?:vec|hat|mathbf|boldsymbol)\s*\{[^{}]+\})([A-Za-zℓ})]|\\(?:mu|pi|alpha|beta|gamma|delta|Delta|epsilon|varepsilon|theta|omega|Omega|rho|sigma|tau|phi|lambda|ell)(?:_\{?[A-Za-z0-9]+\}?)?)\s*\\times\s*(?!10\b|\d(?:\.\d+)?(?:\s*\\times|\s*$|[),])|\\(?:vec|hat|mathbf|boldsymbol)\b)([A-Za-zℓ(\\])/g;
+    for (let pass = 0; pass < 3; pass++) {
+      const next = tex.replace(implicitMulRe, "$1 $2");
+      if (next === tex) break;
+      tex = next;
+    }
+    // Also remove `2 \times \pi` -> `2\pi`
+    tex = tex.replace(/(\d)\s*\\times\s*(\\(?:pi|mu|theta|omega|alpha|beta|lambda|sigma|tau|phi|ell|sin|cos|tan|cosec|sec|cot|log|ln)\b)/g, "$1$2");
+
+    // Preserve explicit `cosec` notation
+    tex = tex.replace(/\\(?:csc|cosec)\b/g, "\\operatorname{cosec}");
+
+    // Normalize whitespace inside LaTeX
+    tex = tex.replace(/\s{2,}/g, " ").trim();
+    return tex;
+  }
 
   function normalizeAngles(expr) {
     // Normalize math Unicode symbols only during math rendering; preserve prose elsewhere.
@@ -427,8 +587,20 @@
     const blocks = [];
     const list = (v) => (Array.isArray(v) ? v : [v]);
     function add(kind, value) {
+      if (kind === "Formula" && value && typeof value === "object") {
+        const parsed = parseFormulaEntry(value);
+        if (parsed.equation) blocks.push({ kind, content: parsed.equation, formulaData: parsed });
+        return;
+      }
       const content = text(value);
-      if (content) blocks.push({ kind, content });
+      if (content) {
+        if (kind === "Formula") {
+          const parsed = parseFormulaEntry(content);
+          blocks.push({ kind, content: parsed.equation || content, formulaData: parsed });
+        } else {
+          blocks.push({ kind, content });
+        }
+      }
     }
     for (const topic of list(notes?.topics)) {
       if (!topic) continue;
@@ -510,11 +682,62 @@
   }
 
   /**
+   * Parses a variable legend like "B: field magnitude in teslas (T), I: current (A)"
+   * into structured rows [{ symbol, meaning, unit }]. Returns [] if prose is better kept verbatim.
+   */
+  function parseVariableLegend(rawLegend) {
+    const cleaned = String(rawLegend ?? "")
+      .replace(/^(?:where|here)\s*[:,]?\s*/i, "")
+      .trim();
+    if (!cleaned || cleaned.length > 420) return [];
+    // Split on commas/semicolons outside parentheses
+    const parts = [];
+    let buf = "";
+    let depth = 0;
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (ch === "(") depth++;
+      else if (ch === ")" && depth > 0) depth--;
+      if ((ch === "," || ch === ";" || ch === "\n") && depth === 0) {
+        if (buf.trim()) parts.push(buf.trim());
+        buf = "";
+      } else {
+        buf += ch;
+      }
+    }
+    if (buf.trim()) parts.push(buf.trim());
+    if (!parts.length) return [];
+
+    const rows = [];
+    for (const part of parts) {
+      const m = part.match(/^([A-Za-zμΔΦΩσρεθℓ|\\{}\^_0-9/]{1,22})\s*(?::|=|—|–|-)\s*(.+)$/);
+      if (!m) return [];
+      const symbol = formatProseScripts(formatMathForPdf(m[1].trim()));
+      let meaning = formatProseScripts(m[2].trim().replace(/\.$/, ""));
+      let unit = "";
+      const unitParen = meaning.match(/\s*\(([^()]{1,18})\)\s*$/);
+      if (unitParen && /^[A-Za-zµμΩ°·/\s^0-9−-]+$/.test(unitParen[1].trim())) {
+        unit = formatProseScripts(unitParen[1].trim());
+        meaning = meaning.slice(0, unitParen.index).trim();
+      } else {
+        const unitIn = meaning.match(/\s+in\s+([A-Za-zµμΩ°·/\s^0-9−-]{1,22})$/i);
+        if (unitIn) {
+          const cand = unitIn[1].trim();
+          const isStopword = /^(?:the|a|an|this|that|vacuum|air|free|direction|same|order|series|parallel)$/i.test(cand) && cand !== "A";
+          if (!isStopword) {
+            unit = formatProseScripts(cand);
+            meaning = meaning.slice(0, unitIn.index).trim();
+          }
+        }
+      }
+      rows.push({ symbol, meaning, unit });
+    }
+    return rows;
+  }
+
+  /**
    * Separates a formula line from its variable description/legend before MathJax rendering.
-   * Handles:
-   * - "eq (var: desc, var2: desc2)" or "eq (var = desc, ...)"
-   * - "eq, where var is ..." / "eq — where ..." / "eq; where ..."
-   * - Multi-line formula blocks where later lines start with "where" or variable definitions
+   * Preserves mathematical grouping parentheses (e.g. (a+b)/(c+d)) and function args (sin(θ)).
    */
   function splitFormulaAndDescription(rawContent) {
     const str = String(rawContent ?? "").trim();
@@ -526,15 +749,15 @@
       const firstLine = lines[0].trim();
       const restText = lines.slice(1).join("\n").trim();
       if (
-        /^(?:where|here)\b/i.test(restText) ||
-        (/^[A-Za-z][A-Za-z0-9_\\{}\s]{0,20}\s*[:=]\s*[A-Za-z]{3,}/.test(restText) &&
+        /^(?:where|here|note|condition|assume|valid)\b/i.test(restText) ||
+        (/^[A-Za-zμΔℓ\\][A-Za-z0-9_\\{}/\s]{0,20}\s*[:=—–-]\s*[A-Za-z]{3,}/.test(restText) &&
           !restText.includes("\\frac"))
       ) {
         return { formula: firstLine, description: restText };
       }
     }
 
-    // 2. Trailing balanced parenthetical description: "I_L = ... (V_TH: voltage, R_L: load)"
+    // 2. Trailing balanced parenthetical description: "F/l = I × B (F/l: force per unit length in N/m)"
     if (str.endsWith(")")) {
       const lastOpen = (() => {
         let depth = 0;
@@ -552,15 +775,20 @@
         const inside = str.slice(lastOpen + 1, -1).trim();
         const looksLikeLegend =
           /\bwhere\b/i.test(inside) ||
-          /^[A-Za-z\\][A-Za-z0-9_\\{}\s]{0,24}\s*[:=]\s*[A-Za-z]{2,}/.test(inside);
-        if (prefix.includes("=") && looksLikeLegend && !/\\(?:left|right)\s*$/.test(prefix)) {
+          /^[A-Za-zμΔℓ\\][A-Za-z0-9_\\{}/,\s]{0,28}\s*[:=—–-]\s*[A-Za-z]{2,}/.test(inside) ||
+          (/^[A-Za-z\s]{4,}$/.test(inside) && inside.includes(" "));
+        if (
+          (prefix.includes("=") || prefix.includes("\\frac") || prefix.includes("≈") || prefix.includes("∝")) &&
+          looksLikeLegend &&
+          !/\\(?:left|right|sin|cos|tan|cot|sec|csc|cosec|log|ln|exp|sqrt)\s*$/.test(prefix)
+        ) {
           return { formula: prefix, description: inside };
         }
       }
     }
 
     // 3. Inline "where ..." clause separated by comma, semicolon, dash, or em-dash
-    const whereMatch = str.match(/^(.*?(?:=|\\frac|\\int|\\sum|\\lim|\\sqrt).*?)(?:\s*[,;—–-]\s*|\s+)(where\s+.+)$/i);
+    const whereMatch = str.match(/^(.*?(?:=|≈|\\frac|\\int|\\sum|\\lim|\\sqrt).*?)(?:\s*[,;—–-]\s*|\s+)(where\s+.+)$/i);
     if (whereMatch && whereMatch[1].trim() && whereMatch[2].trim()) {
       return {
         formula: whereMatch[1].trim().replace(/[,;—–-]+$/, "").trim(),
@@ -569,6 +797,88 @@
     }
 
     return { formula: str, description: "" };
+  }
+
+  /**
+   * Normalizes either a structured formula object OR a legacy formula string
+   * into a consistent textbook formula card model:
+   *   { title, equation, variables: [{ symbol, meaning, unit }], description, condition }
+   */
+  function parseFormulaEntry(raw) {
+    if (raw && typeof raw === "object") {
+      const equation = normalizeForRichPdf(raw.equation || raw.formula || raw.expression || "").trim();
+      const title = normalizeForRichPdf(raw.title || "").replace(/\*\*|\*/g, "").trim();
+      const condition = normalizeForRichPdf(raw.condition || raw.note || "").replace(/\*\*|\*/g, "").trim();
+      const description = normalizeForRichPdf(raw.description || "").trim();
+      const variables = Array.isArray(raw.variables)
+        ? raw.variables
+            .map((v) => ({
+              symbol: formatProseScripts(formatMathForPdf(v?.symbol || "")),
+              meaning: formatProseScripts(String(v?.meaning || "").trim()),
+              unit: formatProseScripts(String(v?.unit || "").trim()),
+            }))
+            .filter((v) => v.symbol || v.meaning)
+        : [];
+      return {
+        title: title || "KEY FORMULA",
+        equation,
+        variables,
+        description,
+        condition,
+      };
+    }
+
+    let str = normalizeForRichPdf(raw).trim();
+    if (!str) return { title: "KEY FORMULA", equation: "", variables: [], description: "", condition: "" };
+
+    // Strip wrapping markdown bold around whole formula
+    str = str.replace(/^\*\*([\s\S]+)\*\*$/, "$1").trim();
+
+    let title = "";
+    // Handle bolded titles first: `**Magnetic Force**: ...` or `**Force between parallel wires:** ...`
+    const boldLabelMatch = str.match(/^\*\*([^*\n:]{1,64}):?\*\*:?\s+(.+)$/s);
+    if (boldLabelMatch && !boldLabelMatch[1].includes("=")) {
+      const candidate = boldLabelMatch[1].replace(/\*\*|\*/g, "").trim();
+      if (!/^(?:formula|equation|identity|rule|law)$/i.test(candidate)) {
+        title = candidate;
+      }
+      str = boldLabelMatch[2].trim();
+    } else {
+      const labelMatch = str.match(/^([A-Za-z][A-Za-z0-9\s,'’\-()]{1,56}):\s+(.+)$/s);
+      if (
+        labelMatch &&
+        !labelMatch[1].includes("=") &&
+        !/\\(?:frac|int|sum|sqrt|lim)\b/.test(labelMatch[1]) &&
+        !/(?:^|[\s])(?:http|https)$/i.test(labelMatch[1])
+      ) {
+        const candidate = labelMatch[1].replace(/\*\*|\*/g, "").trim();
+        if (!/^(?:formula|equation|identity|rule|law)$/i.test(candidate)) {
+          title = candidate;
+        }
+        str = labelMatch[2].trim();
+      }
+    }
+
+    const split = splitFormulaAndDescription(str);
+    let description = split.description;
+    let condition = "";
+
+    // Extract optional trailing "Condition: ..." / "Note: ..." / "Assume ..." sentence
+    const condMatch = description.match(/(?:^|\.\s+|\n)(?:condition|note|valid\s+for|assume)\s*[:.]?\s*(.+)$/i);
+    if (condMatch) {
+      const fullCond = condMatch[0].replace(/^\.\s+/, "").trim();
+      condition = formatProseScripts(fullCond.replace(/^(?:condition|note)\s*:\s*/i, "").trim());
+      description = description.slice(0, condMatch.index).trim();
+    }
+
+    const variables = parseVariableLegend(description);
+    return {
+      title: title || "KEY FORMULA",
+      equation: split.formula || str,
+      variables,
+      description: variables.length ? "" : formatProseScripts(description),
+      condition,
+    };
   }
 
   /**
@@ -695,15 +1005,17 @@
     return spans;
   }
 
-  async function equation(tex, em, max, display = false) {
+  async function equation(tex, em, max, display = false, cache = null) {
     const mj = window.MathJax;
     const rawTex = String(tex ?? "").trim();
     if (!rawTex) return null;
 
-    tex = normalizeAngles(rawTex)
-      .replace(/\\cosec\b/g, "\\operatorname{cosec}")
+    tex = polishEquationTex(rawTex)
       .replace(/</g, "\\lt ")
       .replace(/>/g, "\\gt ");
+
+    const cacheKey = `${tex}|${Math.round(em * 10)}|${Math.round(max * 10)}|${display ? 1 : 0}`;
+    if (cache && cache.has(cacheKey)) return cache.get(cacheKey);
 
     // Allow `&` strictly inside matrix/cases/aligned environments
     const forbiddenChar = hasMatrixEnv(tex) ? /[<>%#]/ : /[<>%#&]/;
@@ -740,34 +1052,43 @@
       let scale = 1;
 
       // Gracefully scale down wide or tall formulas to fit cleanly without clipping or failing
-      const maxWidth = Math.max(20, max - 1.5);
+      const maxWidth = Math.max(20, max - 2);
       const maxHeight = 75;
       if (width > maxWidth) scale = Math.min(scale, maxWidth / width);
       if (height > maxHeight) scale = Math.min(scale, maxHeight / height);
-      if (scale < 0.45) return null;
+      if (scale < 0.42) return null;
 
       width *= scale;
       height *= scale;
       const effEm = em * scale;
 
-      svg.setAttribute("width", String(Math.ceil(width * density)));
-      svg.setAttribute("height", String(Math.ceil(height * density)));
-      svg.style.cssText = "color:#202631";
+      // Higher effective raster density for crisp zoomed equations in formula cards
+      const eqDensity = display ? Math.max(density, 16) : density;
+      svg.setAttribute("width", String(Math.ceil(width * eqDensity)));
+      svg.setAttribute("height", String(Math.ceil(height * eqDensity)));
+      svg.style.cssText = "color:#14161a";
       const image = new Image();
       image.src =
         "data:image/svg+xml;charset=utf-8," +
         encodeURIComponent(new XMLSerializer().serializeToString(svg));
       await image.decode();
       const pad = 0.45;
-      const ctx = canvasFor(width + pad * 2, height + pad * 2);
+      const c = document.createElement("canvas");
+      c.width = Math.ceil((width + pad * 2) * eqDensity);
+      c.height = Math.ceil((height + pad * 2) * eqDensity);
+      const ctx = c.getContext("2d");
+      ctx.scale(eqDensity, eqDensity);
       ctx.drawImage(image, pad, pad, width, height);
-      return {
+      const atom = {
         w: width + pad * 2,
         up: (-y * effEm) / 1000 + pad,
         down: ((h + y) * effEm) / 1000 + pad,
         canvas: ctx.canvas,
       };
+      if (cache) cache.set(cacheKey, atom);
+      return atom;
     } catch {
+      if (cache) cache.set(cacheKey, null);
       return null;
     }
   }
@@ -785,6 +1106,7 @@
       right = 195,
       bottom = 278;
     const measure = canvasFor(1, 1);
+    const equationCache = new Map();
     const title = text(customName) || "Study Notes";
     const filename = buildStampedFilename(title);
     let cursor = 0,
@@ -803,8 +1125,9 @@
       }
       signal.throwIfAborted();
     }
-    function font(size, bold, color = colors.inkDark) {
-      doc.setFont("helvetica", bold ? "bold" : "normal");
+    function font(size, bold, color = colors.inkDark, italic = false) {
+      const style = bold && italic ? "bolditalic" : bold ? "bold" : italic ? "italic" : "normal";
+      doc.setFont("helvetica", style);
       doc.setFontSize(size);
       doc.setTextColor(...color);
     }
@@ -865,6 +1188,7 @@
         spaces = "";
       }
       let strongWord = false;
+      let italicWord = false;
       function word(s) {
         const vector = /^[\x20-\x7e]+$/.test(s);
         if (vector)
@@ -875,6 +1199,7 @@
             down: em * 0.3,
             vector,
             strong: strongWord,
+            italic: italicWord,
           };
         const metrics = measure.measureText(s);
         const pad = Math.max(0, metrics.actualBoundingBoxLeft) + 0.35;
@@ -926,6 +1251,7 @@
         const src = formula
           ? line
             .trim()
+            .replace(/^\*\*([\s\S]+)\*\*$/, "$1")
             .replace(/^\$\$([\s\S]+)\$\$$/, "$1")
             .replace(/^\$([^$]+)\$$/, "$1")
             .replace(/^\\\[([\s\S]+)\\\]$/, "$1")
@@ -933,7 +1259,7 @@
             .replace(/^(\d+|[a-z])\s*\/\s*(\d+|[a-z])$/, "\\frac{$1}{$2}")
             .trim()
           : line.trim();
-        const mathSource = normalizeAngles(src);
+        const mathSource = polishEquationTex(src);
         const hasProseSentence =
           /\b(?:is|are|was|were|represents|denotes|means|where|for|with|when|from|that|this|the|and|given|find|calculate)\b/i.test(
             src.replace(/\\(?:text|mathrm|operatorname)\s*\{[^{}]*\}/g, ""),
@@ -943,15 +1269,16 @@
           src &&
           !hasProseSentence &&
           !/\$|\\[([]/.test(src) &&
-          (/[\\^_=]/.test(src) || hasMatrixEnv(src));
-        const full = whole ? await equation(mathSource, em, max, true) : null;
+          (/[\\^_=≈≤≥≠∝]/.test(src) || hasMatrixEnv(src));
+        const full = whole ? await equation(mathSource, em, max, true, equationCache) : null;
         if (full) {
           place(full);
           flush();
           continue;
         }
-        // Explicit math delimiters take priority; otherwise extract balanced-brace LaTeX spans whole.
-        let lead = emphasize && /^[^:=]{2,42}:\s/.test(line);
+        // Explicit math delimiters take priority; otherwise parse Markdown runs & balanced LaTeX spans.
+        const cleanLeadLine = line.replace(/^\*\*([^*\n]+?)\*\*/, "$1");
+        let lead = emphasize && /^[^:=]{2,42}:\s/.test(cleanLeadLine);
         const chunks = line.split(
           /(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.*?\\\)|\\\[.*?\\\])/g,
         );
@@ -965,45 +1292,53 @@
               em,
               max,
               formula,
+              equationCache,
             );
             if (math) {
               place(math);
               continue;
             }
           }
-          // Extract complete nested LaTeX spans before splitting into words!
-          const spans = extractMathSpans(chunk);
-          for (const span of spans) {
-            if (span.isMath) {
-              await checkpoint();
-              const spanAtom = await equation(span.value, em, max, formula);
-              if (spanAtom) {
-                place(spanAtom);
-                continue;
+          const mdRuns = formula ? [{ text: chunk, bold: false, italic: false }] : parseMarkdownRuns(chunk);
+          for (const run of mdRuns) {
+            // Extract complete nested LaTeX spans before splitting into words!
+            const spans = extractMathSpans(run.text);
+            for (const span of spans) {
+              if (span.isMath) {
+                await checkpoint();
+                const spanAtom = await equation(span.value, em, max, formula, equationCache);
+                if (spanAtom) {
+                  place(spanAtom);
+                  continue;
+                }
               }
-            }
-            for (const match of span.value.matchAll(/\s+|\S+/g)) {
-              const s = match[0];
-              if (/^\s/.test(s)) {
-                spaces += s;
-                continue;
-              }
-              await checkpoint();
-              const mathLike =
-                /\\(?:[dt]?frac|sqrt|sum|int|iint|oint|lim|partial|nabla|prod|sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp)\b|[\^_]\{|[A-Za-z0-9)]\^|^[A-Za-z]_(?:\d+|[A-Za-z]+)$/.test(
-                  s,
-                );
-              const atom =
-                mathLike && !s.includes("://")
-                  ? await equation(s, em, max, formula)
-                  : null;
-              if (atom) place(atom);
-              else {
-                strongWord = lead;
-                if (lead) font(size, true);
-                await plain(formatMathForPdf(s));
-                font(size, bold);
-                if (s.endsWith(":")) lead = false;
+              for (const match of span.value.matchAll(/\s+|\S+/g)) {
+                const s = match[0];
+                if (/^\s/.test(s)) {
+                  spaces += s;
+                  continue;
+                }
+                await checkpoint();
+                const mathLike =
+                  /\\(?:[dt]?frac|sqrt|sum|int|iint|oint|lim|partial|nabla|prod|sin|cos|tan|cot|sec|csc|cosec|arcsin|arccos|arctan|sinh|cosh|tanh|log|ln|exp)\b|[\^_]\{|[A-Za-z0-9)]\^|^[A-Za-zμΔℓ]_(?:\d+|[A-Za-z]+)$/.test(
+                    s,
+                  );
+                const atom =
+                  mathLike && !s.includes("://")
+                    ? await equation(s, em, max, formula, equationCache)
+                    : null;
+                if (atom) place(atom);
+                else {
+                  strongWord = Boolean(lead || run.bold);
+                  italicWord = Boolean(run.italic);
+                  if (strongWord || italicWord) font(size, strongWord, colors.inkDark, italicWord);
+                  const displayTxt = formula ? formatMathForPdf(s) : formatProseScripts(formatMathForPdf(s));
+                  await plain(displayTxt);
+                  font(size, bold);
+                  strongWord = false;
+                  italicWord = false;
+                  if (s.endsWith(":")) lead = false;
+                }
               }
             }
           }
@@ -1013,17 +1348,21 @@
       return rows;
     }
 
-    function paint(row, x, size, bold) {
+    function paint(row, x, size, bold, colorOverride = null, rowItalic = false) {
       const baseline = cursor + row.up + 0.6;
-      font(size, bold, colors.inkBody);
+      const baseColor = colorOverride || colors.inkBody;
+      font(size, bold, baseColor, rowItalic);
       for (const a of row.items) {
         const px = x + a.x,
           py = baseline - a.up;
         if (a.vector) {
+          const isBold = Boolean(bold || a.strong);
+          const isItalic = Boolean(rowItalic || a.italic);
           font(
             size,
-            bold || a.strong,
-            a.strong ? colors.inkDark : colors.inkBody,
+            isBold,
+            a.strong ? colors.inkDark : baseColor,
+            isItalic,
           );
           doc.text(a.s, px, baseline);
           continue;
@@ -1032,7 +1371,9 @@
         if (!canvas) {
           const ctx = canvasFor(a.w, a.up + a.down);
           ctx.font = a.family;
-          ctx.fillStyle = "#2d3440";
+          ctx.fillStyle = colorOverride
+            ? `rgb(${colorOverride[0]},${colorOverride[1]},${colorOverride[2]})`
+            : "#2d3440";
           ctx.fillText(a.s, a.pad, a.up);
           canvas = ctx.canvas;
         }
@@ -1052,47 +1393,124 @@
     page(true);
     blocks.unshift({ kind: "title", content: title });
     const plans = [];
-    for (const { kind, content } of blocks) {
+    for (const block of blocks) {
+      const { kind, content, formulaData } = block;
       await checkpoint();
       const heading = kind === "heading",
         section = kind === "section",
         banner = kind === "title";
       const bold = heading || section || banner;
-      const size = banner ? 19 : bold ? 14 : kind === "Formula" ? 14 : 11;
       const yellow = kind === "Formula";
+      const size = banner ? 19 : bold ? 14 : yellow ? 15.5 : 11;
       const label = yellow || kind === "Key Point" || kind === "Example";
       const boxed = label || kind === "takeaway";
       const bullet = kind === "bullet" || kind === "takeaway";
-      const x = left + (boxed ? 4 : 0) + (bullet ? 5 : 0);
+      const x = left + (boxed ? 5.5 : 0) + (bullet ? 5 : 0);
+      const cardInnerW = right - x - (boxed ? 5.5 : 0);
       if (heading) chapter++;
-      const split = yellow ? splitFormulaAndDescription(content) : { formula: content, description: "" };
+
+      if (yellow) {
+        const card = formulaData || parseFormulaEntry(content);
+        const eqRows = await layout(
+          card.equation || content || "Formula",
+          15.5,
+          false,
+          cardInnerW,
+          true,
+          false,
+        );
+        // Center each equation row horizontally inside the formula card
+        const centeredEqRows = eqRows.map((r) => {
+          const rowW = r.items.reduce((m, it) => Math.max(m, it.x + it.w), 0);
+          const shift = Math.max(0, (cardInnerW - rowW) / 2);
+          return {
+            ...r,
+            size: 15.5,
+            isFormulaEq: true,
+            items: r.items.map((it) => ({ ...it, x: it.x + shift })),
+          };
+        });
+        // Add comfortable top/bottom padding around the centered equation
+        if (centeredEqRows.length) {
+          centeredEqRows[0].up += 1.6;
+          centeredEqRows[0].height += 1.6;
+          centeredEqRows[centeredEqRows.length - 1].height += 1.6;
+        }
+
+        const detailRows = [];
+        if (card.variables && card.variables.length) {
+          for (const v of card.variables) {
+            const lineParts = [];
+            if (v.symbol) lineParts.push(`**${v.symbol}**`);
+            const descBody = [v.meaning, v.unit ? `(${v.unit})` : ""].filter(Boolean).join(" ");
+            const varText = lineParts.length && descBody
+              ? `${lineParts[0]}  —  ${descBody}`
+              : lineParts[0] || descBody;
+            const vr = await layout(varText, 9.3, false, cardInnerW, false, false);
+            detailRows.push(...vr.map((r) => ({ ...r, size: 9.3, color: colors.inkBody })));
+          }
+        } else if (card.description) {
+          const dr = await layout(card.description, 9.3, false, cardInnerW, false, true);
+          detailRows.push(...dr.map((r) => ({ ...r, size: 9.3, color: colors.inkBody })));
+        }
+
+        if (card.condition) {
+          const cr = await layout(`Condition: ${card.condition}`, 8.8, false, cardInnerW, false, false);
+          if (cr.length && detailRows.length) {
+            cr[0].up += 1.0;
+            cr[0].height += 1.0;
+          }
+          detailRows.push(...cr.map((r) => ({ ...r, size: 8.8, italic: true, color: colors.inkMuted })));
+        }
+
+        const hasDivider = detailRows.length > 0;
+        if (hasDivider) {
+          centeredEqRows.push({ isDivider: true, items: [], up: 0, height: 3.6 });
+        }
+
+        const rows = [...centeredEqRows, ...detailRows];
+        const pad = 3.4;
+        const labelHeight = 6.2;
+        const overhead = pad * 2 + labelHeight;
+        const gap = 3.8;
+        const height = overhead + rows.reduce((sum, r) => sum + r.height, 0);
+        plans.push({
+          kind,
+          cardTitle: (card.title || "KEY FORMULA").toUpperCase(),
+          heading,
+          section,
+          banner,
+          bold,
+          size,
+          yellow,
+          label,
+          boxed,
+          bullet,
+          x,
+          cardInnerW,
+          rows,
+          chapter,
+          pad,
+          labelHeight,
+          overhead,
+          gap,
+          height,
+        });
+        continue;
+      }
+
       const rows = await layout(
-        (split.formula || content || "Topic " + chapter),
+        content || "Topic " + chapter,
         size,
         bold,
-        right - x - (boxed ? 4 : 0),
-        yellow,
+        cardInnerW,
+        false,
         kind === "bullet" || kind === "Example",
       );
-      if (split.description) {
-        const legend = await layout(
-          split.description,
-          9.5,
-          false,
-          right - x - 4,
-          false,
-          true,
-        );
-        if (legend.length) {
-          // Subtle breathing room between equation and its variable legend
-          legend[0].up += 1.6;
-          legend[0].height += 1.6;
-        }
-        rows.push(...legend.map((r) => ({ ...r, size: 9.5 })));
-      }
-      const pad = kind === "takeaway" ? 1.5 : boxed ? 2.2 : 0,
-        overhead = pad * 2 + (label ? 6 : 0);
-      const gap = kind === "takeaway" ? 2 : boxed ? 3 : bold ? 2.8 : 1.5;
+      const pad = kind === "takeaway" ? 1.6 : boxed ? 2.4 : 0,
+        labelHeight = label ? 6 : 0,
+        overhead = pad * 2 + labelHeight;
+      const gap = kind === "takeaway" ? 2 : boxed ? 3.2 : bold ? 2.8 : 1.5;
       const height = overhead + rows.reduce((sum, r) => sum + r.height, 0);
       plans.push({
         kind,
@@ -1106,127 +1524,163 @@
         boxed,
         bullet,
         x,
+        cardInnerW,
         rows,
         chapter,
         pad,
+        labelHeight,
         overhead,
         gap,
         height,
       });
     }
-    for (const [index, plan] of plans.entries()) {
-      const {
-        kind,
-        heading,
-        section,
-        banner,
-        bold,
-        size,
-        yellow,
-        label,
-        boxed,
-        bullet,
-        x,
-        rows,
-        chapter,
-        pad,
-        overhead,
-        gap,
-      } = plan;
-      // Measure a whole topic before deciding whether to move it to a new sheet.
-      const capacity = bottom - 21;
-      let reserve = plan.height;
-      if (heading || section) {
-        let group = reserve;
-        for (
-          let j = index + 1;
-          j < plans.length && !plans[j].bold && group <= capacity;
-          j++
-        ) {
-          group += plans[j - 1].gap + plans[j].height;
+    try {
+      for (const [index, plan] of plans.entries()) {
+        const {
+          kind,
+          cardTitle,
+          heading,
+          section,
+          banner,
+          bold,
+          size,
+          yellow,
+          label,
+          boxed,
+          bullet,
+          x,
+          cardInnerW,
+          rows,
+          chapter,
+          pad,
+          labelHeight,
+          overhead,
+          gap,
+        } = plan;
+        // Measure a whole topic or formula card before deciding whether to move it to a new page.
+        const capacity = bottom - 21;
+        let reserve = plan.height;
+        if (heading || section) {
+          let group = reserve;
+          for (
+            let j = index + 1;
+            j < plans.length && !plans[j].bold && group <= capacity;
+            j++
+          ) {
+            group += plans[j - 1].gap + plans[j].height;
+          }
+          const next = plans[index + 1];
+          reserve =
+            group <= capacity
+              ? group
+              : reserve + gap + (next ? next.overhead + (next.rows[0]?.height || 0) : 0);
         }
-        const next = plans[index + 1];
-        reserve =
-          group <= capacity
-            ? group
-            : reserve + gap + (next ? next.overhead + next.rows[0].height : 0);
-      }
-      if (reserve <= capacity && cursor + reserve > bottom) page();
-      let start = 0;
-      while (start < rows.length) {
-        await checkpoint();
+        // Keep entire formula cards together whenever they fit on a fresh page!
+        if (reserve <= capacity && cursor + reserve > bottom) page();
+        let start = 0;
+        while (start < rows.length) {
+          await checkpoint();
 
-        let need = overhead + rows[start].height;
-        if (bold)
-          need += Math.min(
-            20,
-            rows
-              .slice(start + 1, start + 3)
-              .reduce((sum, r) => sum + r.height, 0) + 14,
-          );
-        if (cursor + need > bottom) page();
-        let end = start,
-          height = overhead;
-        while (
-          end < rows.length &&
-          cursor + height + rows[end].height <= bottom
-        )
-          height += rows[end++].height;
-        if (end === start) throw new Error("A line is too tall to print.");
-        if (boxed) {
-          doc.setFillColor(...(yellow ? colors.formulaBg : colors.importantBg));
-          doc.roundedRect(left, cursor, right - left, height, 1.4, 1.4, "F");
-          doc.setDrawColor(
-            ...(yellow ? colors.formulaBorder : colors.importantBorder),
-          );
-          doc.setLineWidth(0.7);
-          doc.line(left, cursor + 1, left, cursor + height - 1);
+          let need = overhead + rows[start].height;
+          if (bold)
+            need += Math.min(
+              20,
+              rows
+                .slice(start + 1, start + 3)
+                .reduce((sum, r) => sum + r.height, 0) + 14,
+            );
+          if (cursor + need > bottom) page();
+          let end = start,
+            height = overhead;
+          while (
+            end < rows.length &&
+            cursor + height + rows[end].height <= bottom
+          )
+            height += rows[end++].height;
+          if (end === start) throw new Error("A line is too tall to print.");
+          if (boxed) {
+            doc.setFillColor(...(yellow ? colors.formulaBg : colors.importantBg));
+            doc.roundedRect(left, cursor, right - left, height, yellow ? 1.6 : 1.4, yellow ? 1.6 : 1.4, "F");
+            doc.setDrawColor(
+              ...(yellow ? colors.formulaBorder : colors.importantBorder),
+            );
+            doc.setLineWidth(yellow ? 0.95 : 0.7);
+            doc.line(left + 0.45, cursor + 0.8, left + 0.45, cursor + height - 0.8);
+            cursor += pad;
+          }
+          if (label) {
+            if (yellow) {
+              font(7.8, true, colors.formulaTitle);
+              const headingLabel = (cardTitle || "KEY FORMULA") + (start ? " (CONTINUED)" : "");
+              doc.text(headingLabel, x, cursor + 3.4, { charSpace: 0.45 });
+            } else {
+              font(8.5, true, colors.inkDark);
+              doc.text(
+                kind.toUpperCase() + (start ? " (CONTINUED)" : ""),
+                x,
+                cursor + 3.5,
+              );
+            }
+            cursor += labelHeight;
+          }
+          if (!start && heading) {
+            doc.setFillColor(...colors.inkDark);
+            doc.roundedRect(7, cursor, 9, 6, 1, 1, "F");
+            font(8, true, colors.white);
+            doc.text(String(chapter), 11.5, cursor + 4.1, { align: "center" });
+          }
+          if (!start && bullet) {
+            doc.setFillColor(...colors.inkDark);
+            doc.circle(x - 3, cursor + rows[start].up - 1, 0.65, "F");
+          }
+          for (; start < end; start++) {
+            const row = rows[start];
+            if (row.isDivider) {
+              doc.setDrawColor(...colors.formulaDivider);
+              doc.setLineWidth(0.22);
+              const divY = cursor + row.height * 0.46;
+              doc.line(x, divY, x + cardInnerW, divY);
+              cursor += row.height;
+              continue;
+            }
+            paint(row, x, row.size || size, bold, row.color || null, Boolean(row.italic));
+          }
           cursor += pad;
+          if (start < rows.length) page();
         }
-        if (label) {
-          font(8.5, true);
-          doc.text(
-            kind.toUpperCase() + (start ? " (CONTINUED)" : ""),
-            left + 4,
-            cursor + 3.5,
-          );
-          cursor += 6;
+        if (bold) {
+          doc.setDrawColor(...colors.inkDark);
+          doc.setLineWidth(banner ? 0.55 : 0.25);
+          doc.line(left, cursor, right, cursor);
         }
-        if (!start && heading) {
-          doc.setFillColor(...colors.inkDark);
-          doc.roundedRect(7, cursor, 9, 6, 1, 1, "F");
-          font(8, true, colors.white);
-          doc.text(String(chapter), 11.5, cursor + 4.1, { align: "center" });
-        }
-        if (!start && bullet) {
-          doc.setFillColor(...colors.inkDark);
-          doc.circle(x - 3, cursor + rows[start].up - 1, 0.65, "F");
-        }
-        for (; start < end; start++)
-          paint(rows[start], x, rows[start].size || size, bold);
-        cursor += pad;
-        if (start < rows.length) page();
+        cursor += gap;
       }
-      if (bold) {
-        doc.setDrawColor(...colors.inkDark);
-        doc.setLineWidth(banner ? 0.55 : 0.25);
-        doc.line(left, cursor, right, cursor);
+      const total = doc.getNumberOfPages();
+      for (let i = 1; i <= total; i++) {
+        doc.setPage(i);
+        font(8, false, colors.inkMuted);
+        doc.setDrawColor(...colors.marginRule);
+        doc.setLineWidth(0.2);
+        doc.line(12, 284, 198, 284);
+        doc.text("Lazy Notes — Stay Lazy, Learn Smart.", 15, 289);
+        doc.text("Page " + i + " of " + total, right, 289, { align: "right" });
       }
-      cursor += gap;
+      signal.throwIfAborted();
+      await doc.save(filename, { returnPromise: true });
+      return filename;
+    } finally {
+      // Release cached temporary canvas resources promptly after export
+      for (const atom of equationCache.values()) {
+        if (atom && atom.canvas) {
+          atom.canvas.width = 0;
+          atom.canvas.height = 0;
+          atom.canvas = null;
+        }
+      }
+      equationCache.clear();
+      measure.canvas.width = 0;
+      measure.canvas.height = 0;
     }
-    const total = doc.getNumberOfPages();
-    for (let i = 1; i <= total; i++) {
-      doc.setPage(i);
-      font(8, false, colors.inkMuted);
-      doc.setDrawColor(...colors.marginRule);
-      doc.setLineWidth(0.2);
-      doc.line(12, 284, 198, 284);
-      doc.text("Lazy Notes - Stay Lazy, Learn Smart.", 15, 289);
-      doc.text("Page " + i + " of " + total, right, 289, { align: "right" });
-    }
-    signal.throwIfAborted();
-    await doc.save(filename, { returnPromise: true });
-    return filename;
   }
   let active = null;
   function openRenameAndDownloadModal(bundle) {
@@ -1393,6 +1847,12 @@
     buildStampedFilename,
     formatMathForPdf,
     tokenizeRichMath,
+    polishEquationTex,
+    parseFormulaEntry,
+    parseVariableLegend,
+    splitFormulaAndDescription,
+    parseMarkdownRuns,
+    formatProseScripts,
     cancelExport: () => active?.close(),
   };
 })();

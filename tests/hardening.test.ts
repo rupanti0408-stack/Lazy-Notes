@@ -219,12 +219,19 @@ test('H-1 & H-2: HTML pages have CSP, pinned CDN scripts with SHA-384 SRI, and d
     indexHtml,
     /@supabase\/supabase-js@2\.49\.4\/dist\/umd\/supabase\.min\.js"[\s\S]*?integrity="sha384-[A-Za-z0-9+/=]+"[\s\S]*?crossorigin="anonymous"/
   );
-  // Local lazy-pdf dependencies loaded in required order (optional numeric cache-buster allowed; no external jsPDF CDN)
+  // Local lazy-pdf dependencies loaded on demand in required order via lazy-deps.js (no external jsPDF CDN)
+  const lazyDepsJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/shared/lazy-deps.js'), 'utf8');
+  assert.match(generateHtml, /js\/shared\/lazy-deps\.js(?:\?v=\d+)?"[\s\S]*?js\/shared\/pdf-adapter\.js(?:\?v=\d+)?"/);
   assert.match(
-    generateHtml,
-    /lazy-pdf\/jspdf\.umd\.min\.js(?:\?v=\d+)?"[\s\S]*?lazy-pdf\/math-config\.js(?:\?v=\d+)?"[\s\S]*?lazy-pdf\/tex-svg\.js(?:\?v=\d+)?"[\s\S]*?lazy-pdf\/lazy-notes-pdf\.js(?:\?v=\d+)?"/
+    lazyDepsJs,
+    /lazy-pdf\/jspdf\.umd\.min\.js[\s\S]*?ensureMathJaxReady\(\)[\s\S]*?lazy-pdf\/lazy-notes-pdf\.js(?:\?v=\d+)?/
+  );
+  assert.match(
+    lazyDepsJs,
+    /lazy-pdf\/math-config\.js[\s\S]*?lazy-pdf\/tex-svg\.js/
   );
   assert.doesNotMatch(generateHtml, /cdn\.jsdelivr\.net\/npm\/jspdf/i);
+  assert.doesNotMatch(lazyDepsJs, /cdn\.jsdelivr\.net\/npm\/jspdf/i);
 
   // Static deployment security header & exclusion files
   const vercelJson = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'vercel.json'), 'utf8'));
