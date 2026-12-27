@@ -1321,3 +1321,48 @@
     max-width: 100% !important;
   }
 }
+
+/* Keep an opaque canvas under the workspace while the browser repaints.
+   The theme styles load later and set a transparent body and fixed gradient. */
+@media screen {
+  html[data-theme] {
+    --ws-canvas-base: #0e0e12;
+    --ws-reading-base: #141418;
+    background-color: var(--ws-canvas-base);
+  }
+
+  html[data-theme="light"] {
+    --ws-canvas-base: #dce4ef;
+    --ws-reading-base: #f5f7fb;
+  }
+}
+
+/* Match the single-column notes layout and touch devices in landscape.
+   Scroll the paint with the document when the browser toolbar resizes. */
+@media screen and (max-width: 980px), screen and (hover: none) and (pointer: coarse) {
+  html[data-theme] {
+    background-image: none;
+    background-attachment: scroll;
+  }
+
+  html[data-theme] body {
+    background: var(--atomic-canvas) var(--ws-canvas-base) !important;
+    transition: color 360ms ease;
+  }
+
+  body > .atomic-ambient-bg,
+  body > .glass-ambient-bg {
+    display: none;
+  }
+
+  /* Long notebooks should never sample the area behind the viewport. */
+  html[data-theme] .notes-split-right .notebook-surface {
+    background: var(--ws-reading-base) !important;
+  }
+
+  html[data-theme] .notes-split-right .notebook-surface,
+  html[data-theme] .notebook-surface .nb-sheet {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
